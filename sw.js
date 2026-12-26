@@ -1,4 +1,4 @@
-const key='snowwatch-shell-1'
+const key='snowwatch-shell-2'
 const files=['./index.html','./manifest.webmanifest','./peak-180.png','./peak-192.png','./peak-512.png']
 const urls=files.map(f=>new URL(f,self.registration.scope).href)
 self.addEventListener('install',event=>event.waitUntil((async()=>{
@@ -18,7 +18,7 @@ self.addEventListener('fetch',event=>{
  if(!home&&!urls.includes(u.href))return
  event.respondWith((async()=>{
   const c=await caches.open(key),url=home?urls[0]:u.href
-  try{const res=await fetch(r);if(res.ok){await c.put(url,res.clone());return res}if(res.status<500)return res}catch{}
+  try{const res=await fetch(r,{cache:'no-cache'});if(res.ok){await c.put(url,res.clone());return res}if(res.status<500)return res}catch{}
   return await c.match(url)||Response.error()
  })())
 })

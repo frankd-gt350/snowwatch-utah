@@ -37,7 +37,7 @@ body[data-tab="1"] #panels article:nth-child(1),body[data-tab="2"] #panels artic
 #watch{background:#006084;color:white}#wxnote,#savestatus{font-size:12px;color:#38586b}#roads details{margin-top:8px}
 @media(max-width:700px){#roads .wxgrid{grid-template-columns:1fr;gap:10px}}
 
-#install{float:none;background:#d6f5fc;font-weight:650}header button{min-height:44px}#offlineState{font-size:12px;color:#bcedff}
+header button{min-height:44px}#offlineState{font-size:12px;color:#bcedff}
 dialog{border:0;border-radius:16px;color:#12334c;max-width:min(92vw,420px);padding:24px}dialog::backdrop{background:#09273ab0}
 dialog button{float:none;min-height:44px}button[hidden]{display:none!important}
 #cards details{grid-column:1/-1}#cards summary{padding:9px 0;color:#075779}
@@ -70,9 +70,8 @@ dialog button{float:none;min-height:44px}button[hidden]{display:none!important}
 #cards article>div:first-child>b{font-size:11px}
 header button{float:right;display:block}header h1{font-size:17px}header>div:first-of-type{clear:both}
 }
-@media (display-mode: standalone),(display-mode: minimal-ui),(display-mode: window-controls-overlay){#install{display:none!important}}
 </style>
-<body data-tab="0"><dialog id=guide><h2>Install SnowWatch</h2><button hidden id=native>Install on this device</button><p><b>iPhone or iPad</b><br>In Safari, tap Share → Add to Home Screen. Enable Open as Web App if offered, then tap Add.</p><p><b>Android</b><br>In Chrome, tap ⋮ → Add to Home screen → Install.</p><p>Open once online after installation. Wait for “Offline ready” and recent readings before leaving coverage. Only the app and saved station readings work offline. Maps, forecasts and avalanche reports need service.</p><button onclick="document.getElementById('guide').close()">Close</button></dialog><header><button id=install hidden>Install</button><button id=refresh>Refresh ↻</button><small>UTAH &nbsp; / &nbsp; SNOWMOBILE FIELD REPORT</small><h1>SnowWatch * Utah</h1><div style="display:flex;flex-wrap:wrap;gap:0 12px;margin-bottom:3px"><b>FrankD</b><a style="color:#b9ecff" href="mailto:redrockengr@gmail.com">redrockengr@gmail.com</a></div><div id=statusline></div><div id=offlineState></div></header>
+<body data-tab="0"><header><button id=refresh>Refresh ↻</button><small>UTAH &nbsp; / &nbsp; SNOWMOBILE FIELD REPORT</small><h1>SnowWatch * Utah</h1><div style="display:flex;flex-wrap:wrap;gap:0 12px;margin-bottom:3px"><b>FrankD</b><a style="color:#b9ecff" href="mailto:redrockengr@gmail.com">redrockengr@gmail.com</a></div><div id=statusline></div><div id=offlineState></div></header>
 <aside><label>Flag depths below <input id=limit type=number min=0 max=200 value=36> inches</label><div><b>On the mountain</b> · Each station measures snow at one spot. Depth and powder can vary with elevation, wind and tree cover. Rocks and stumps may still be hidden.</div></aside>
 <nav id=tabs><button class=on>Depths</button><button>Map</button><button>Avalanche</button><button>Weather</button></nav><section id=cards></section>
 <section id=panels style="grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr))">
@@ -105,7 +104,7 @@ header button{float:right;display:block}header h1{font-size:17px}header>div:firs
 <details><summary>Regional weather and Salt Lake City</summary><a href="https://graphical.weather.gov/sectors/centrockies.php?element=Wx">Regional weather map</a><a href="https://graphical.weather.gov/sectors/centrockies.php?element=MaxT">Regional high temperatures</a><a href="https://forecast.weather.gov/MapClick.php?lat=40.7603&lon=-111.8882">Salt Lake City</a><a href="https://forecast.weather.gov/MapClick.php?lat=40.7603&lon=-111.8882&FcstType=graphical">Salt Lake City hourly</a></details><hr><details open><summary>How to read the projections</summary>
 <p>NRCS SNOTEL provisional depth is the base. SWE is its water content in inches. A 24-hour depth change includes settling and wind. Fresh snowfall and soft powder are not measured here. Cold snow counts modeled snowfall during hours at or below 25°F, a rough powder indicator that ignores crust and wind.</p>
 <p>When connected, the chart adds the change in <a href="https://open-meteo.com/">Open-Meteo</a> hourly snow depth to the observed base, with a zero floor. Snowfall totals are shown separately. Station coordinates are rounded. Grid elevation and wind exposure can differ. These estimates have not been backtested.</p>
-<p>Snowfall forecasts start at the hour of refresh. Each row shows a separate 24-hour period. Saved observations are timestamped and may be stale. A total depth projection requires a recent station reading and modeled depth. Times use fixed MST.</p></details></article>
+<p>Snowfall forecasts start at the hour of refresh. Each row shows a separate 24-hour period. Saved observations are timestamped and may be stale. A total depth projection requires a recent station reading and modeled depth. Times use fixed MST.</p></details><details><summary>How to add SnowWatch to your home screen</summary><p><b>iPhone or iPad</b><br>In Safari, tap Share → Add to Home Screen. Enable Open as Web App if offered, then tap Add.</p><p><b>Android</b><br>In Chrome, tap ⋮ → Add to Home screen → Install.</p><p>Open once online after installation. Wait for “Offline ready” and recent readings before leaving coverage. Only the app and saved station readings work offline. Maps, forecasts and avalanche reports need service.</p></details></article>
 <div id=summary>Boondocking · Station depth includes fresh snow. Cold snowfall is a powder estimate. <a target="_blank" href="https://utahavalanchecenter.org/">Current avalanche bulletin ↗</a></div><script>
 Array.from(document.querySelectorAll('nav button')).forEach((b,i)=>b.onclick=()=>{document.body.dataset.tab=i;document.querySelector('nav .on').classList.remove('on');b.classList.add('on')})
 
@@ -255,7 +254,7 @@ async function saveSky(ext){
 const expanded=new Set()
 $('cards').addEventListener('toggle',e=>{const el=e.target;if(el.isConnected&&el.tagName==='DETAILS'){let id=Number(el.dataset.id);if(el.open)expanded.add(id);else expanded.delete(id)}},true)
 function saved(id){try{const a=JSON.parse(localStorage.getItem('station:'+id));if(a&&Number.isFinite(a.d)&&a.d>=0&&Number.isFinite(a.t)&&a.t<=Date.now())return {d:a.d,t:a.t,w:Number.isFinite(a.w)?a.w:null,c:Number.isFinite(a.c)?a.c:null}}catch{}return {}}
-let cached=false,storageOK=true,promptEvent
+let cached=false,storageOK=true
 function remember({s,d,t,w,c}){try{localStorage.setItem('station:'+s[1],JSON.stringify({d,t,w,c}))}catch{storageOK=false}}
 function networkLabel(){
  $('offlineState').textContent=(navigator.onLine?'':'Offline · saved readings only · ')+(cached?'Offline ready':('serviceWorker' in navigator?'Preparing offline access…':'Offline app unavailable'))+(storageOK?'':' · Reading storage unavailable')+(navigator.onLine?' · Auto-refresh every 15 min':'')
@@ -265,20 +264,8 @@ window.addEventListener('offline',()=>{clearTimeout(timer);invalidate();draw()})
 window.addEventListener('online',()=>{lastCheck=0;again=busy;schedule()})
 function age(){if(!data)return;let changed=false;for(const o of data){if(o.live&&Date.now()-o.t>=8*H){o.live=false;changed=true}if(o.f&&Date.now()-o.start>=H){delete o.f;changed=true}}if(changed)draw()}
 setInterval(age,60000)
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)age();schedule();syncInstall()})
-$('install').onclick=()=>$('guide').showModal()
-const mode=matchMedia('(display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay)')
-function syncInstall(){
- let installed=mode.matches||navigator.standalone===true||document.referrer?.startsWith('android-app://')
- try{if(installed)localStorage.setItem('swInstalled','yes');installed=installed||localStorage.getItem('swInstalled')==='yes'}catch{}
- $('install').hidden=!!installed
-}
-mode.addEventListener?.('change',syncInstall)
-window.addEventListener('pageshow',()=>{syncInstall();schedule()})
-syncInstall()
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;$('native').hidden=false;if(!mode.matches&&!navigator.standalone){try{localStorage.removeItem('swInstalled')}catch{}syncInstall()}})
-$('native').onclick=async()=>{if(promptEvent){await promptEvent.prompt();promptEvent=null;$('native').hidden=true}}
-window.addEventListener('appinstalled',()=>{$('install').hidden=true;try{localStorage.setItem('swInstalled','yes')}catch{};$('guide').close()})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)age();schedule()})
+window.addEventListener('pageshow',schedule)
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{cached=true;networkLabel()}).catch(()=>{$('offlineState').textContent='Offline setup failed. Reload online.'})
 $('refresh').onclick=refresh;$('limit').oninput=()=>{draw()};refresh()
 </script></body></html>
