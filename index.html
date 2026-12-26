@@ -70,21 +70,28 @@ dialog button{float:none;min-height:44px}button[hidden]{display:none!important}
 #cards article>div:first-child>b{font-size:11px}
 header button{float:right;display:block}header h1{font-size:17px}header>div:first-of-type{clear:both}
 }
+#map .pin.compact{width:12px;height:12px;border-width:1px}
+#map .compact span{font-size:11px;left:14px;padding:2px 4px}
+#map .compact.left span{left:auto;right:14px}
+.proxy{display:block;font-size:11px;color:#635122}
+@media(min-width:1200px){body{max-width:1550px}#cards{grid-template-columns:repeat(5,minmax(0,1fr))}#cards h2{font-size:16px}#cards a{margin-right:7px;font-size:12px}#cards svg{height:auto}}
+@media(min-width:761px) and (max-width:1199px){#cards{grid-template-columns:repeat(6,minmax(0,1fr))}#cards article{grid-column:span 2}#cards article:nth-child(n+4){grid-column:span 3}}
+@media(max-width:760px){#cards article>div:first-child>div{grid-row:1/4}}
 </style>
 <body data-tab="0"><header><button id=refresh>Refresh ↻</button><small>UTAH &nbsp; / &nbsp; SNOWMOBILE FIELD REPORT</small><h1>SnowWatch * Utah</h1><div style="display:flex;flex-wrap:wrap;gap:0 12px;margin-bottom:3px"><b>FrankD</b><a style="color:#b9ecff" href="mailto:redrockengr@gmail.com">redrockengr@gmail.com</a></div><div id=statusline></div><div id=offlineState></div></header>
 <aside><label>Flag depths below <input id=limit type=number min=0 max=200 value=36> inches</label><div><b>On the mountain</b> · Each station measures snow at one spot. Depth and powder can vary with elevation, wind and tree cover. Rocks and stumps may still be hidden.</div></aside>
 <nav id=tabs><button class=on>Depths</button><button>Map</button><button>Avalanche</button><button>Weather</button></nav><section id=cards></section>
 <section id=panels style="grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr))">
 <article id=terrain>
-<div id=tools><button onclick="focusSite(-1)">All areas</button><button onclick="focusSite(0)">Daniels-Strawberry</button><button onclick="focusSite(1)">Fairview</button><button onclick="focusSite(2)">WOLF CREEK</button>
+<div id=tools><button onclick="focusSite(-1)">All areas</button><button onclick="focusSite(0)">Daniels-Strawberry</button><button onclick="focusSite(1)">Fairview</button><button onclick="focusSite(2)">WOLF CREEK</button><button onclick="focusSite(3)">SOAPSTONE</button><button onclick="focusSite(4)">MONTE CRISTO</button>
 <button id=expand onclick="expandMap()">⛶ Expand</button><a href="https://tinyurl.com/4k8s3t7f">NRCS snow map ↗</a></div>
 <div id=map tabindex=0 aria-label="Utah topography. Drag to pan, use plus and minus to zoom.">
 <div id=tiles></div><div id=pins></div>
 <div id=zoom><button aria-label="Zoom in" onclick="zoomBy(1)">+</button><button aria-label="Zoom out" onclick="zoomBy(-1)">−</button></div>
 <div id=tilemsg>Loading USGS terrain…</div><div id=scale></div><a id=credit href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS · The National Map</a></div>
 <div id=legend><b>Station depth (in)</b></div><div id=detail></div>
-<small>Approximate locations · Drag to pan or select a station. NRCS reference colors show SWE relative to median.</small></article>
-<article><h2>Check avalanche danger before riding</h2><p id=hazard>Open today's Utah Avalanche Center forecast for your actual route. Check elevation, slope direction and the issue date. No danger rating is stored offline.</p><a href="https://utahavalanchecenter.org/">Find your forecast zone ↗</a><hr><a href="https://utahavalanchecenter.org/forecast/skyline">Skyline ↗</a><a href="https://utahavalanchecenter.org/forecast/uintas">Uintas ↗</a><a href="https://utahavalanchecenter.org/forecast/provo">Provo ↗</a></article></section>
+<small>SOAPSTONE uses nearby Beaver Divide #330. Approximate locations · Drag to pan or select a station. NRCS reference colors show SWE relative to median.</small></article>
+<article><h2>Check avalanche danger before riding</h2><p id=hazard>Open today's Utah Avalanche Center forecast for your actual route. Check elevation, slope direction and the issue date. No danger rating is stored offline.</p><a href="https://utahavalanchecenter.org/">Find your forecast zone ↗</a><hr><a href="https://utahavalanchecenter.org/forecast/skyline">Skyline ↗</a><a href="https://utahavalanchecenter.org/forecast/uintas">Uintas ↗</a><a href="https://utahavalanchecenter.org/forecast/provo">Provo ↗</a><a href="https://utahavalanchecenter.org/forecast/ogden">Ogden ↗</a></article></section>
 <article id=roads><div class="wxgrid">
 <div><h2>Which way are the clouds moving?</h2>
 <div id=sky><video id=movie controls muted playsinline loop preload=none aria-label="Recent cloud movement over Utah"></video><img id=still hidden alt="Utah regional satellite image"></div>
@@ -108,7 +115,7 @@ header button{float:right;display:block}header h1{font-size:17px}header>div:firs
 <div id=summary>Boondocking · Station depth includes fresh snow. Cold snowfall is a powder estimate. <a target="_blank" href="https://utahavalanchecenter.org/">Current avalanche bulletin ↗</a></div><script>
 Array.from(document.querySelectorAll('nav button')).forEach((b,i)=>b.onclick=()=>{document.body.dataset.tab=i;document.querySelector('nav .on').classList.remove('on');b.classList.add('on')})
 
-const $=id=>document.getElementById(id), seed=[['Daniels-Strawberry',435,8010,40.30,-111.25,null],['Fairview',612,8710,39.683,-111.317,null],['WOLF CREEK',1164,9770,40.48,-111.04,null]]
+const $=id=>document.getElementById(id), seed=[['Daniels-Strawberry',435,8010,40.30,-111.25,null],['Fairview',612,8710,39.683,-111.317,null],['WOLF CREEK',1164,9770,40.48,-111.04,null],['SOAPSTONE',330,8230,40.61,-111.10,null],['MONTE CRISTO',634,8930,41.47,-111.50,null]]
 const H=3600000,stamp=t=>new Date(t-7*H).toISOString().slice(0,16).replace('T',' '),fmt=x=>Number.isFinite(x)?+x.toFixed(1):'—',color=d=>'hsl('+(188+64*Math.min(1,d/48))+' 73% '+(77-45*Math.min(1,d/48))+'%)'
 let data, busy=false
 const bands=['#e34a45','#fcaa40','#f7e756','#74dc57','#54e5d4','#47a4e7','#5946d2']
@@ -132,8 +139,10 @@ function renderTerrain(){
  const m=$('map'),w=m.clientWidth,h=m.clientHeight
  if(!data||!w||!h)return
  if(autoFit){
- cx=(px(-111.317)+px(-111.04))/2;cy=(py(40.48)+py(39.683))/2
- z=Math.max(6,Math.min(11,Math.floor(Math.log2((h-108)/256/(py(39.683)-py(40.48))))))
+ const xs=seed.map(s=>px(s[4])),ys=seed.map(s=>py(s[3]))
+ const range=v=>Math.max(...v)-Math.min(...v),center=v=>(Math.min(...v)+Math.max(...v))/2
+ cx=center(xs);cy=center(ys)
+ z=Math.max(5,Math.min(11,Math.floor(Math.log2(Math.min((h-92)/range(ys),(w-100)/range(xs))/256))))
  }
  const size=256*2**z,l=Math.round(cx*size-w/2),top=Math.round(cy*size-h/2)
  let pool=new Map(Array.from($('tiles').children,e=>[e.dataset.key,e]))
@@ -150,12 +159,17 @@ function renderTerrain(){
  pool.forEach(e=>e.remove());status()
  $('pins').innerHTML=data.map(({s,d,t,live},i)=>{
  let x=px(s[4])*size-l,y=py(s[3])*size-top
+ if(z<=9){
+ const left=i===0||i===3,offset=[5,-9,0,-17,-9][i]
+ const label=['Daniels','Fairview','Wolf Creek','Soapstone','Monte Cristo'][i]
+ return '<button aria-label="'+s[0]+' '+fmt(d)+' inches" onclick="focusSite('+i+')" class="pin compact '+(left?'left':'')+'" style="left:'+x+'px;top:'+y+'px;background:'+(t?bands[Math.min(6,Math.floor(d/12))]:'#9ba9b0')+'"><span style="top:'+offset+'px">'+label+' · '+(live?'':'Saved ')+fmt(d)+'″</span></button>'
+ }
  return '<button onclick="focusSite('+i+')" class="pin '+(x>w-163&&x>150?'left':'')+'" style="left:'+x+'px;top:'+y+'px;background:'+(t?bands[Math.min(6,Math.floor(d/12))]:'#9ba9b0')+'"><span>'+s[0]+' · '+fmt(d)+'″<small>'+(t?(live?'Recent ':'Saved ')+stamp(t).slice(5,16)+' MST':'No reading')+'</small></span></button>'
  }).join('')
  let mpp=40075016.69/size/Math.cosh(Math.PI*(1-2*cy)),mi=[100,50,20,10,5,2,1,.5,.25,.1].find(v=>v*1609.344/mpp<105)||.1
  $('scale').style.width=mi*1609.344/mpp+'px';$('scale').textContent=mi+' mi'
  let o=data[selected]
- $('detail').innerHTML=o?'<b>'+o.s[0]+'</b> · '+['Daniels-Strawberry','Mammoth-Cottonwood','Wolf Creek Peak'][selected]+' #'+o.s[1]+' · '+o.s[2].toLocaleString()+' ft · '+o.s[3]+', '+o.s[4]+' · SWE '+fmt(o.w)+'″ · <a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum='+o.s[1]+'">NRCS report ↗</a>':'Three SNOTEL sites · North up · Depth is measured only at each dot.'
+ $('detail').innerHTML=o?'<b>'+o.s[0]+'</b> · '+['Daniels-Strawberry','Mammoth-Cottonwood','Wolf Creek Peak','Beaver Divide (nearby reference)','Monte Cristo'][selected]+' #'+o.s[1]+' · '+o.s[2].toLocaleString()+' ft · '+o.s[3]+', '+o.s[4]+' · SWE '+fmt(o.w)+'″ · <a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum='+o.s[1]+'">NRCS report ↗</a>':'Five SNOTEL sites · North up · Depth is measured only at each dot.'
 }
 function setupMap(){
  const m=$('map')
@@ -171,7 +185,7 @@ if(typeof ResizeObserver!=='undefined')setupMap()
 function draw(){
 networkLabel()
 let max=Math.max(...data.map(s=>s.d)),live=data.filter(s=>s.live).length
-$('statusline').textContent=(busy?'Checking feeds…':live+' of 3 recent observations')+' • '+(live===3?'Deepest reading '+max+' in':'Check reading times')+' • '+(data.filter(s=>s.f).length+' weather forecasts')
+$('statusline').textContent=(busy?'Checking feeds…':live+' of '+seed.length+' recent observations')+' • '+(live===seed.length?'Deepest reading '+max+' in':'Check reading times')+' • '+(data.filter(s=>s.f).length+' weather forecasts')
 
 $('cards').innerHTML=data.map(({s,d,w,c,t,f,live},i)=>{
 let [n,id,ft,lat,lon]=s
@@ -183,7 +197,7 @@ a.push(v);rows+='<tr><td>+'+24*j+'h</td><td>'+fmt(v)+'</td><td>'+fmt(r)+'</td><t
 let outlook=!navigator.onLine?'Offline · forecast unavailable':busy&&!f?'Checking snowfall…':!f?'Snow forecast unavailable':fmt(f[0].snow)+'″ new in 24h · '+fmt(f.reduce((a,b)=>a+b.snow,0))+'″ total in 72h'
 let graph=live&&a.every(Number.isFinite)
 let top=Math.max(24,...a)+4,pts=a.map((v,k)=>[25+k*84,110-v/top*90])
-return '<article><div><small>#'+id+' &nbsp; / &nbsp; '+ft.toLocaleString('en-US')+' ft</small><h2>'+n+'</h2><b>'+ (t?(live?'Recent':'Saved')+' · '+stamp(t)+' MST':'No saved observation')+'</b><div><strong>'+fmt(d)+'″</strong> depth <em>'+(!live?'':d<+$('limit').value?'⚑ Below filter':'Meets filter')+'</em></div><i style="background:'+(live?color(d):'#a1adb5')+'"></i><span class=net>24h net '+fmt(c)+'″ &nbsp; · &nbsp; SWE '+fmt(w)+'″</span><hr></div><div><b>'+outlook+'</b></div><details '+(window.innerWidth>760||expanded.has(id)?'open':'')+' data-id="'+id+'"><summary>72-hour breakdown & links</summary><div>'+(graph?'<svg viewBox="0 0 302 135"><path d="M25 110 H277" stroke="#c5d5df"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="#0079a5" stroke-width="3" stroke-dasharray="6 3"/>'+pts.map(([x,y],k)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#006689"/><text text-anchor="middle" x="'+x+'" y="'+(y-9)+'">'+fmt(a[k])+'″</text><text text-anchor="middle" x="'+x+'" y="130">'+stamp((k?data[i].start:t)+k*24*H).slice(5,10)+'</text>').join('')+'</svg>':'<p>'+(f?'Total depth unavailable':'See the local forecast below.')+'</p>')+'<table><tr><th>End</th><th>Depth″</th><th>New″</th><th>Cold″</th></tr>'+rows+'</table><small>New snow per day · Cold is the portion at 25°F or below · — unavailable</small></div><div><a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum='+id+'">NRCS</a><a href="https://forecast.weather.gov/MapClick.php?lat='+lat+'&lon='+lon+'">Local forecast ↗</a><a href="https://www.google.com/maps/search/?api=1&query='+lat+','+lon+'">Terrain ↗</a></div></details></article>'}).join('')
+return '<article><div><small>#'+id+' &nbsp; / &nbsp; '+ft.toLocaleString('en-US')+' ft'+(id===330?'<span class="proxy">Nearby station · Beaver Divide</span>':'')+'</small><h2>'+n+'</h2><b>'+ (t?(live?'Recent':'Saved')+' · '+stamp(t)+' MST':'No saved observation')+'</b><div><strong>'+fmt(d)+'″</strong> depth <em>'+(!live?'':d<+$('limit').value?'⚑ Below filter':'Meets filter')+'</em></div><i style="background:'+(live?color(d):'#a1adb5')+'"></i><span class=net>24h net '+fmt(c)+'″ &nbsp; · &nbsp; SWE '+fmt(w)+'″</span><hr></div><div><b>'+outlook+'</b></div><details '+(window.innerWidth>760||expanded.has(id)?'open':'')+' data-id="'+id+'"><summary>72-hour breakdown & links</summary><div>'+(graph?'<svg viewBox="0 0 302 135"><path d="M25 110 H277" stroke="#c5d5df"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="#0079a5" stroke-width="3" stroke-dasharray="6 3"/>'+pts.map(([x,y],k)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#006689"/><text text-anchor="middle" x="'+x+'" y="'+(y-9)+'">'+fmt(a[k])+'″</text><text text-anchor="middle" x="'+x+'" y="130">'+stamp((k?data[i].start:t)+k*24*H).slice(5,10)+'</text>').join('')+'</svg>':'<p>'+(f?'Total depth unavailable':'See the local forecast below.')+'</p>')+'<table><tr><th>End</th><th>Depth″</th><th>New″</th><th>Cold″</th></tr>'+rows+'</table><small>New snow per day · Cold is the portion at 25°F or below · — unavailable</small></div><div><a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum='+id+'">NRCS</a><a href="https://forecast.weather.gov/MapClick.php?lat='+lat+'&lon='+lon+'">Local forecast ↗</a><a href="https://www.google.com/maps/search/?api=1&query='+lat+','+lon+'">Terrain ↗</a></div></details></article>'}).join('')
 renderTerrain()
 }
 async function get(url){let r=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();return r.json()}
@@ -222,7 +236,7 @@ if(again){lastCheck=0;again=false}
 schedule()}
 const skyFiles={mp4:'https://cdn.star.nesdis.noaa.gov/WFO/slc/GEOCOLOR/GOES18-SLC-GEOCOLOR-600x600.mp4',gif:'https://cdn.star.nesdis.noaa.gov/WFO/slc/GEOCOLOR/GOES18-SLC-GEOCOLOR-600x600.gif',jpg:'https://cdn.star.nesdis.noaa.gov/WFO/slc/GEOCOLOR/1200x1200.jpg'}
 const movie=$('movie'),still=$('still')
-$('points').innerHTML=seed.map(s=>'<a href="https://forecast.weather.gov/MapClick.php?lat='+s[3]+'&amp;lon='+s[4]+'">'+s[0]+' ↗</a>').join('')
+$('points').innerHTML=seed.map(s=>'<a href="https://forecast.weather.gov/MapClick.php?lat='+s[3]+'&amp;lon='+s[4]+'">'+(s[1]===330?'SOAPSTONE (Beaver Divide)':s[0])+' ↗</a>').join('')
 function weatherView(play){
  movie.hidden=!play;still.hidden=play
  $('wxnote').textContent=play?'Loading the latest cloud loop…':'Loading the latest satellite photo…'

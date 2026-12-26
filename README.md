@@ -1,6 +1,6 @@
 # SnowWatch Utah Riders
 
-Installable static dashboard for Daniels-Strawberry, Fairview and Wolf Creek. GitHub Pages serves the repository root over HTTPS with no build step. Keep the custom domain CNAME intact.
+Installable static dashboard for Daniels-Strawberry, Fairview, Wolf Creek, Soapstone (nearby Beaver Divide station) and Monte Cristo. GitHub Pages serves the repository root over HTTPS with no build step. Keep the custom domain CNAME intact.
 
 Open the site online and choose Install. On iOS use Safari's Share menu and Add to Home Screen. Launch the installed app online and check for Offline ready and recent readings. Allow the first station refresh to finish before leaving coverage.
 
