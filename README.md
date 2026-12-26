@@ -1,7 +1,7 @@
 # SnowWatch Utah Riders
 
-Static dashboard for Daniels-Strawberry, Fairview and Wolf Creek. Serve this directory as a static site, with no build command. The only runtime file is index.html.
+Installable static dashboard for Daniels-Strawberry, Fairview and Wolf Creek. GitHub Pages serves the repository root over HTTPS with no build step. Keep the custom domain CNAME intact.
 
-Station depth is from NRCS SNOTEL. Forecasts are estimates from Open-Meteo. Terrain comes from USGS and cloud imagery from NOAA. Internet access is required for updates. December 21, 2026 fallback readings and avalanche notes are historical. Check the Utah Avalanche Center for a current forecast. Station depth does not establish obstacle clearance or slope safety.
+Open the site online and choose Install. On iOS use Safari's Share menu and Add to Home Screen. Launch the installed app online and check for Offline ready and recent readings. Allow the first station refresh to finish before leaving coverage.
 
-Before launch, verify live station times, forecast availability, terrain tiles, NOAA playback and external links over HTTPS. Only the dashboard and this README belong in the public repository.
+The service worker stores the application shell. Local storage keeps the last successful NRCS observation per station on the device. Browser data clearing or eviction can remove saved content. Weather forecasts, map tiles, and Utah Avalanche Center reports require connectivity. Snow depth does not establish obstacle clearance or slope safety.
