@@ -1,0 +1,203 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><base target="_blank"><title>Utah • Snow watch</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1200px;padding:3vw;background:#eef3f6;color:#163247;font:15px/1.5 system-ui}header,article,aside{padding:22px;border-radius:18px;background:white}header{background:#113048;color:white}h1,h2,p{margin:5px 0 12px}h1{font-size:34px;letter-spacing:-1px}h2{font-size:19px}small,b,label{font-size:13px}small{color:#506677}header small{color:#99dfed}button,input{font:inherit;border:1px solid #abc6cf;border-radius:8px;padding:7px 12px;background:white;color:#133f56}button{float:right;cursor:pointer}input{width:78px}section{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:15px 0}strong{font-size:42px;letter-spacing:-2px}a{color:#006296;display:inline-block;margin-right:12px}aside{background:#fff2d8;color:#663b11;margin:15px 0}svg{width:100%;display:block}hr{border:none;border-top:1px solid #dde6ed}i{display:block;height:8px;border-radius:8px;margin:8px 0;background:linear-gradient(90deg,#a1e4ed,#006dad,#382182)}td,th{text-align:right;padding:5px}td:first-child,th:first-child{text-align:left}table{width:100%;font-size:14px}summary{cursor:pointer;font-weight:bold} @media(max-width:830px){section{grid-template-columns:1fr}button{float:none;display:block;margin-bottom:12px}}
+
+body{padding:8px;font-size:13px;max-width:1180px}
+header,article,aside{padding:10px;border-radius:10px}header small{display:none}h1{font-size:21px;margin:0}h2{font-size:15px;margin:0 0 5px}aside{margin:6px 0;padding:6px 10px}input,button{padding:4px 7px;font-size:13px}button{float:right; margin:0}nav{display:flex;gap:4px;margin:6px 0;flex-wrap:wrap}nav button{flex:1;white-space:nowrap}button.on{background:#126585;color:white}
+section{margin:0;gap:6px}#cards{grid-template-columns:repeat(3,minmax(0,1fr))}#cards article{min-width:0;padding:9px}#cards svg{height:clamp(78px,17vh,175px)}strong{font-size:30px}hr{margin:5px 0}small,b,table{font-size:12px}td,th{padding:2px}i{margin:4px 0;height:5px}
+#panels{display:block}#panels article{max-width:650px;margin:auto}#map svg{height:50vh}body[data-tab="0"] #panels,body[data-tab="0"] #roads,body:not([data-tab="0"]) #cards,body:not([data-tab="3"]) #roads,#panels article{display:none}
+body[data-tab="1"] #panels article:nth-child(1),body[data-tab="2"] #panels article:nth-child(2){display:block}
+#summary{padding:8px;background:#15394e;color:white;border-radius:9px;margin-top:6px}#summary a{color:#a4ecff}
+@media(max-width:760px){#cards{grid-template-columns:1fr}#cards article{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;align-items:center}#cards article>div{min-width:0}#cards svg{height:65px}#cards h2{font-size:14px}#cards hr{display:none}#cards article{font-size:12px}#cards strong{font-size:24px}#cards small,#cards b,table{font-size:11px}td,th{padding:1px}#cards a{margin-right:6px}body{padding:5px}nav button{font-size:12px;padding:5px}#cards article{padding:6px 9px}}
+@media(max-width:410px){#cards article{grid-template-columns:46% 52%;gap:2px}#cards svg{height:60px}#cards h2{overflow-wrap:anywhere}#cards a{font-size:11px}nav button{padding:4px 2px}}
+
+#panels #terrain{max-width:none;padding:7px}
+#terrain.expanded{position:fixed;inset:0;background:white;z-index:100;display:flex!important;flex-direction:column;overflow:auto}
+#terrain.expanded #map{flex:1}
+#tools,#legend{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:4px 0}
+#terrain button{float:none;margin:0;font-weight:600}
+#map{position:relative;isolation:isolate;overflow:hidden;background:#dbe6eb;height:clamp(310px,calc(100dvh - 310px),760px);touch-action:none;cursor:grab;user-select:none;border-radius:7px}
+#map img{position:absolute;pointer-events:none;width:256px;height:256px}
+#map .pin{position:absolute;transform:translate(-50%,-50%);width:21px;height:21px;padding:0;border:2px solid white;box-shadow:0 0 0 1px #132d40,0 2px 5px #3457;border-radius:50%;z-index:2}
+.pin span,#scale,#credit,#tilemsg{position:absolute;white-space:nowrap;font:600 12px system-ui;background:#fffffff2;color:#142e40;border-radius:4px;padding:3px 6px;box-shadow:0 1px 4px #2235}
+.pin span{left:23px;top:-4px}.pin.left span{left:auto;right:23px}
+.pin small{display:block;font-size:10px;color:#475b6b}
+#zoom,#credit,#scale,#tilemsg{z-index:4;position:absolute}
+#zoom{left:8px;top:8px}#zoom button{display:block;font-size:19px;width:34px}
+#credit{right:4px;bottom:4px;font-size:10px;margin:0}#scale{bottom:4px;left:5px;border-bottom:3px solid;text-align:center}
+#tilemsg{top:4px;right:4px;white-space:normal;max-width:75%}
+#legend i{width:15px;height:15px;border-radius:50%;border:1px solid #456}#detail{font-size:12px}
+#roads .wxgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#sky{background:#10283c;border-radius:10px;overflow:hidden}
+#sky video,#sky img{width:100%;height:clamp(210px,calc(100dvh - 420px),540px);object-fit:contain;vertical-align:middle}
+.wxrow{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
+.wxrow button,.wxrow a{float:none;margin:0;border:1px solid #a5c4d6;border-radius:7px;padding:6px 9px;font-weight:600;background:#edf6fb;text-decoration:none;color:#134862}
+#watch{background:#006084;color:white}#wxnote,#savestatus{font-size:12px;color:#38586b}#roads details{margin-top:8px}
+@media(max-width:700px){#roads .wxgrid{grid-template-columns:1fr;gap:10px}}
+</style>
+<body data-tab="0"><header><button id=refresh>Refresh feeds ↻</button><small>UTAH &nbsp; / &nbsp; SNOWMOBILE FIELD REPORT</small><h1>SnowWatch * Utah</h1><div style="display:flex;flex-wrap:wrap;gap:0 12px;margin-bottom:3px"><b>FrankD</b><a style="color:#b9ecff" href="mailto:redrockengr@gmail.com">redrockengr@gmail.com</a></div><div id=statusline></div></header>
+<aside><label>Flag measured bases below <input id=limit type=number min=0 max=200 value=36> inches</label> · Depth alone cannot establish obstacle clearance.</aside>
+<nav id=tabs><button class=on>Depths</button><button>Map</button><button>Avalanche</button><button>Weather</button></nav><section id=cards></section>
+<section id=panels style="grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr))">
+<article id=terrain>
+<div id=tools><button onclick="focusSite(-1)">All areas</button><button onclick="focusSite(0)">Daniels-Strawberry</button><button onclick="focusSite(1)">Fairview</button><button onclick="focusSite(2)">WOLF CREEK</button>
+<button id=expand onclick="expandMap()">⛶ Expand</button><a href="https://tinyurl.com/4k8s3t7f">NRCS snow map ↗</a></div>
+<div id=map tabindex=0 aria-label="Utah topography. Drag to pan, use plus and minus to zoom.">
+<div id=tiles></div><div id=pins></div>
+<div id=zoom><button aria-label="Zoom in" onclick="zoomBy(1)">+</button><button aria-label="Zoom out" onclick="zoomBy(-1)">−</button></div>
+<div id=tilemsg>Loading USGS terrain…</div><div id=scale></div><a id=credit href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS · The National Map</a></div>
+<div id=legend><b>Station depth (in)</b></div><div id=detail></div>
+<small>Approximate locations · Drag to pan or select a station. NRCS reference colors show SWE relative to median.</small></article>
+<article><h2>Avalanche bulletin archive</h2><b>Dec 21, 2026 AM only · Verify your zone</b><p><a href="https://utahavalanchecenter.org/forecast/skyline">Skyline ↗</a>Moderate on steep NW through SE terrain above 9,500 ft near ridges and rolls.</p><p><a href="https://utahavalanchecenter.org/forecast/uintas">Uintas ↗</a>Moderate on wind-loaded mid and upper slopes.</p><p><a href="https://utahavalanchecenter.org/forecast/provo">Provo ↗</a>Rising to Moderate on steep mid and upper slopes.</p><a href="https://utahavalanchecenter.org/">Check current UAC map before riding ↗</a></article></section>
+<article id=roads><div class="wxgrid">
+<div><h2>Which way are the clouds moving?</h2>
+<div id=sky><video id=movie controls muted playsinline loop preload=none aria-label="Recent cloud movement over Utah"></video><img id=still hidden alt="Utah regional satellite image"></div>
+<div class=wxrow><button id=watch onclick="weatherView(true)">▶ Play cloud movement</button><button onclick="weatherView(false)">Latest photo</button></div>
+<div id=wxnote role=status></div>
+<small>NOAA · Salt Lake City region · Recent observations only. Check the time printed on the image. UTC is 7 hours ahead of Utah in winter.</small>
+</div><div><h2>Is it snowing where I ride?</h2>
+<p>Clouds alone can’t tell you. <a href="https://radar.weather.gov/station/kmtx/standard">Check precipitation on radar ↗</a> Mountain terrain can hide snowfall from radar.</p>
+<b>How much snow is coming?</b><div class=wxrow id=points></div>
+<p>Choose your area for the National Weather Service forecast. Look for “new snow accumulation” in each period.</p>
+<b>Can I get there?</b><p><a href="https://udottraffic.utah.gov/#:MyRoutes">Check road cameras and closures ↗</a></p>
+<hr><h2>Save the satellite view</h2>
+<div class=wxrow><button onclick="saveSky('mp4')">Video · MP4</button><button onclick="saveSky('gif')">Animation · GIF</button><button onclick="saveSky('jpg')">Photo · JPG</button></div>
+<div id=savestatus role=status>Choose a file to download. If your browser blocks the download, use the direct link that appears here.</div>
+<p><a href="https://www.star.nesdis.noaa.gov/GOES/wfo_band.php?band=GEOCOLOR&amp;length=24&amp;wfo=slc">Open NOAA’s cloud animation ↗</a></p>
+</div></div>
+<details><summary>Regional weather and Salt Lake City</summary><a href="https://graphical.weather.gov/sectors/centrockies.php?element=Wx">Regional weather map</a><a href="https://graphical.weather.gov/sectors/centrockies.php?element=MaxT">Regional high temperatures</a><a href="https://forecast.weather.gov/MapClick.php?lat=40.7603&lon=-111.8882">Salt Lake City</a><a href="https://forecast.weather.gov/MapClick.php?lat=40.7603&lon=-111.8882&FcstType=graphical">Salt Lake City hourly</a></details><hr><details open><summary>How to read the projections</summary>
+<p>NRCS SNOTEL provisional depth is the base. SWE is its water content in inches. A 24-hour depth change includes settling and wind. Fresh snowfall and soft powder are not measured here. Cold snow counts modeled snowfall during hours at or below 25°F, a rough powder indicator that ignores crust and wind.</p>
+<p>When connected, the chart adds the change in <a href="https://open-meteo.com/">Open-Meteo</a> hourly snow depth to the observed base, with a zero floor. Snowfall totals are shown separately. Station coordinates are rounded. Grid elevation and wind exposure can differ. These estimates have not been backtested.</p>
+<p>Snowfall forecasts start at the hour of refresh. Each row shows a separate 24-hour period. Archived readings are shown only for reference. A total depth projection requires a recent station reading and modeled depth. Times use fixed MST.</p></details></article>
+<div id=summary>Boondocking · Station depth includes fresh snow. Cold snowfall is a powder estimate. <a target="_blank" href="https://utahavalanchecenter.org/">Current avalanche bulletin ↗</a></div><script>
+Array.from(document.querySelectorAll('nav button')).forEach((b,i)=>b.onclick=()=>{document.body.dataset.tab=i;document.querySelector('nav .on').classList.remove('on');b.classList.add('on')})
+
+const $=id=>document.getElementById(id), seed=[['Daniels-Strawberry',435,8010,40.30,-111.25,15,3.2,0],['Fairview',612,8710,39.683,-111.317,18,4.3,0],['WOLF CREEK',1164,9770,40.48,-111.04,27,5.6,-1]]
+const H=3600000,stamp=t=>new Date(t-7*H).toISOString().slice(0,16).replace('T',' '),fmt=x=>Number.isFinite(x)?+x.toFixed(1):'—',color=d=>'hsl('+(188+64*Math.min(1,d/48))+' 73% '+(77-45*Math.min(1,d/48))+'%)'
+let data, busy=false
+const bands=['#e34a45','#fcaa40','#f7e756','#74dc57','#54e5d4','#47a4e7','#5946d2']
+let z=8,cx=0,cy=0,selected=-1,autoFit=true,drag=null,frame=0
+const px=lon=>(lon+180)/360,py=lat=>(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2
+function focusSite(i){
+ selected=i;autoFit=i<0
+ if(i>=0){cx=px(seed[i][4]);cy=py(seed[i][3]);z=13}
+ renderTerrain()
+}
+function expandMap(){
+ $('expand').textContent=$('terrain').classList.toggle('expanded')?'Exit full view':'⛶ Expand'
+ renderTerrain()
+}
+function zoomBy(step,x=0,y=0){
+ let old=z;z=Math.max(5,Math.min(15,z+step));autoFit=false
+ cx+=x/256*(2**-old-2**-z);cy+=y/256*(2**-old-2**-z)
+ renderTerrain()
+}
+function renderTerrain(){
+ const m=$('map'),w=m.clientWidth,h=m.clientHeight
+ if(!data||!w||!h)return
+ if(autoFit){
+ cx=(px(-111.317)+px(-111.04))/2;cy=(py(40.48)+py(39.683))/2
+ z=Math.max(6,Math.min(11,Math.floor(Math.log2((h-108)/256/(py(39.683)-py(40.48))))))
+ }
+ const size=256*2**z,l=Math.round(cx*size-w/2),top=Math.round(cy*size-h/2)
+ let pool=new Map(Array.from($('tiles').children,e=>[e.dataset.key,e]))
+ function status(){
+ let imgs=Array.from($('tiles').children),msg=$('tilemsg')
+ msg.textContent=imgs.some(e=>e.dataset.failed)?'Terrain unavailable in places. Check internet or open NRCS above.':imgs.some(e=>!e.complete)?'Loading USGS terrain…':''
+ msg.hidden=!msg.textContent
+ }
+ for(let i=Math.floor(l/256);i*256<l+w;i++)for(let j=Math.floor(top/256);j*256<top+h;j++){
+ let key=z+'/'+j+'/'+i,img=pool.get(key)
+ if(!img){img=new Image();img.alt='';img.dataset.key=key;img.onload=status;img.onerror=()=>{img.dataset.failed='1';img.hidden=true;status()};img.src='https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/'+key;$('tiles').append(img)}
+ pool.delete(key);img.style.left=i*256-l+'px';img.style.top=j*256-top+'px'
+ }
+ pool.forEach(e=>e.remove());status()
+ $('pins').innerHTML=data.map(({s,d,t,live},i)=>{
+ let x=px(s[4])*size-l,y=py(s[3])*size-top
+ return '<button onclick="focusSite('+i+')" class="pin '+(x>w-163&&x>150?'left':'')+'" style="left:'+x+'px;top:'+y+'px;background:'+bands[Math.min(6,Math.floor(d/12))]+'"><span>'+s[0]+' · '+d+'″<small>'+(live?'Recent ':'Archive ')+stamp(t).slice(5,16)+' MST</small></span></button>'
+ }).join('')
+ let mpp=40075016.69/size/Math.cosh(Math.PI*(1-2*cy)),mi=[100,50,20,10,5,2,1,.5,.25,.1].find(v=>v*1609.344/mpp<105)||.1
+ $('scale').style.width=mi*1609.344/mpp+'px';$('scale').textContent=mi+' mi'
+ let o=data[selected]
+ $('detail').innerHTML=o?'<b>'+o.s[0]+'</b> · '+['Daniels-Strawberry','Mammoth-Cottonwood','Wolf Creek Peak'][selected]+' #'+o.s[1]+' · '+o.s[2].toLocaleString()+' ft · '+o.s[3]+', '+o.s[4]+' · SWE '+fmt(o.w)+'″ · <a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum='+o.s[1]+'">NRCS report ↗</a>':'Three SNOTEL sites · North up · Depth is measured only at each dot.'
+}
+function setupMap(){
+ const m=$('map')
+ $('legend').innerHTML+=bands.map((c,i)=>'<i style="background:'+c+'"></i>'+(i===6?'72+':i*12+'–'+(i*12+11))).join(' ')
+ new ResizeObserver(renderTerrain).observe(m)
+ m.onwheel=e=>{e.preventDefault();let b=m.getBoundingClientRect();zoomBy(e.deltaY<0?1:-1,e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2)}
+ m.onpointerdown=e=>{if(e.target.closest('button,a'))return;drag=[e.clientX,e.clientY,cx,cy];m.setPointerCapture(e.pointerId)}
+ m.onpointermove=e=>{if(!drag)return;autoFit=false;cx=drag[2]-(e.clientX-drag[0])/(256*2**z);cy=drag[3]-(e.clientY-drag[1])/(256*2**z);cancelAnimationFrame(frame);frame=requestAnimationFrame(renderTerrain)}
+ m.onlostpointercapture=()=>drag=null
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('terrain').classList.contains('expanded'))expandMap()})
+}
+if(typeof ResizeObserver!=='undefined')setupMap()
+function draw(){
+let max=Math.max(...data.map(s=>s.d)),live=data.filter(s=>s.live).length
+$('statusline').textContent=(busy?'Checking feeds…':live+' of 3 recent observations')+' • '+(live===0||live===3?'Deepest reading '+max+' in':'Mixed dates • compare timestamps')+' • '+(data.filter(s=>s.f).length+' weather forecasts')
+
+$('cards').innerHTML=data.map(({s,d,w,c,t,f,live},i)=>{
+let [n,id,ft,lat,lon]=s
+let a=[d],rows=''
+for(let j=1;j<=3;j++){
+let r=f?.[j-1]?.snow
+let v=live&&Number.isFinite(f?.[j-1]?.delta)?Math.max(0,d+f[j-1].delta):null
+a.push(v);rows+='<tr><td>+'+24*j+'h</td><td>'+fmt(v)+'</td><td>'+fmt(r)+'</td><td>'+fmt(f?.[j-1]?.cold)+'</td></tr>'}
+let outlook=busy&&!f?'Checking snowfall…':!f?'Snow forecast unavailable':fmt(f[0].snow)+'″ new in 24h · '+fmt(f.reduce((a,b)=>a+b.snow,0))+'″ total in 72h'
+let graph=live&&a.every(Number.isFinite)
+let top=Math.max(24,...a)+4,pts=a.map((v,k)=>[25+k*84,110-v/top*90])
+return '<article><div><small>#'+id+' &nbsp; / &nbsp; '+ft.toLocaleString()+' ft</small><h2>'+n+'</h2><b>'+ (live?'RECENT':'ARCHIVE')+' · '+stamp(t)+' MST</b><div><strong>'+d+'″</strong> depth &nbsp; '+(d<+$('limit').value?'⚑ Below filter':'Meets filter')+'</div><i style="background:'+color(d)+'"></i>24h net '+fmt(c)+'″ &nbsp; · &nbsp; SWE '+fmt(w)+'″<hr></div><div><b>'+outlook+'</b>'+(graph?'<svg viewBox="0 0 302 135"><path d="M25 110 H277" stroke="#c5d5df"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="#0079a5" stroke-width="3" stroke-dasharray="6 3"/>'+pts.map(([x,y],k)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#006689"/><text text-anchor="middle" x="'+x+'" y="'+(y-9)+'">'+fmt(a[k])+'″</text><text text-anchor="middle" x="'+x+'" y="130">'+stamp((k?data[i].start:t)+k*24*H).slice(5,10)+'</text>').join('')+'</svg>':'<p>'+(f?'Total depth unavailable':'See the local forecast below.')+'</p>')+'<table><tr><th>End</th><th>Depth″</th><th>New″</th><th>Cold″</th></tr>'+rows+'</table><small>New snow per day · Cold is the portion at 25°F or below · — unavailable</small></div><div><a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum='+id+'">NRCS</a><a href="https://forecast.weather.gov/MapClick.php?lat='+lat+'&lon='+lon+'">Local forecast ↗</a><a href="https://www.google.com/maps/search/?api=1&query='+lat+','+lon+'">Terrain ↗</a></div></article>'}).join('')
+renderTerrain()
+}
+async function get(url){let r=await fetch(url,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();return r.json()}
+async function refresh(){
+const start=Math.floor(Date.now()/H)*H;busy=true;$('refresh').disabled=true
+data=seed.map(s=>({s,start,d:s[5],w:s[6],c:s[7],t:Date.parse('2026-12-21T07:00Z')}));draw()
+await Promise.allSettled(data.map(async o=>{
+let [,id,ft,lat,lon]=o.s
+try{let raw=await get('https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets='+id+':UT:SNTL&elements=SNWD,WTEQ&duration=HOURLY&beginDate='+stamp(Date.now()-72*H).slice(0,10)+'&endDate='+stamp(Date.now()+24*H).slice(0,10))
+let vals=k=>raw[0].data.find(e=>e.stationElement.elementCode===k)?.values.filter(v=>Number.isFinite(v.value)&&v.value>=0).map(v=>[Date.parse(v.date.slice(0,16)+'-07:00'),v.value]).sort((a,b)=>b[0]-a[0])||[]
+let depths=vals('SNWD'),[t,d]=depths.find(([t])=>t<=Date.now()&&Date.now()-t<8*H),prev=depths.find(v=>v[0]===t-24*H)
+Object.assign(o,{t,d,live:true,c:prev?d-prev[1]:null,w:vals('WTEQ').find(v=>v[0]===t)?.[1]});draw()
+}catch{}
+let t=start
+let {hourly:h}=await get('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&elevation='+Math.round(ft*.3048)+'&hourly=snow_depth,snowfall,temperature_2m&temperature_unit=fahrenheit&past_days=1&forecast_days=5&timeformat=unixtime')
+o.start=start;let k=h.time.indexOf(t/1000),base=h.time.indexOf(o.t/1000);if(k<0)throw Error()
+o.f=[1,2,3].map(j=>{let end=k+24*j,snow=0,cold=0
+for(let u=end-23;u<=end;u++){if(![h.snowfall[u],h.temperature_2m[u]].every(Number.isFinite))throw Error()
+snow+=h.snowfall[u]/2.54;if(h.temperature_2m[u]<=25)cold+=h.snowfall[u]/2.54}
+return {snow,cold,delta:[h.snow_depth?.[end],h.snow_depth?.[base]].every(Number.isFinite)?(h.snow_depth[end]-h.snow_depth[base])/0.0254:null}})
+}));busy=false;$('refresh').disabled=false;draw()}
+const skyFiles={mp4:'https://cdn.star.nesdis.noaa.gov/WFO/slc/GEOCOLOR/GOES18-SLC-GEOCOLOR-600x600.mp4',gif:'https://cdn.star.nesdis.noaa.gov/WFO/slc/GEOCOLOR/GOES18-SLC-GEOCOLOR-600x600.gif',jpg:'https://cdn.star.nesdis.noaa.gov/WFO/slc/GEOCOLOR/1200x1200.jpg'}
+const movie=$('movie'),still=$('still')
+$('points').innerHTML=seed.map(s=>'<a href="https://forecast.weather.gov/MapClick.php?lat='+s[3]+'&amp;lon='+s[4]+'">'+s[0]+' ↗</a>').join('')
+function weatherView(play){
+ movie.hidden=!play;still.hidden=play
+ $('wxnote').textContent=play?'Loading the latest cloud loop…':'Loading the latest satellite photo…'
+ if(play){
+ if(!movie.src||movie.error)movie.src=skyFiles.mp4
+ movie.play().catch(()=>{if(!movie.hidden&&!movie.error)$('wxnote').textContent='Press play in the video controls.'})
+ }else{movie.pause();still.src=skyFiles.jpg}
+}
+movie.onplaying=()=>{$('wxnote').textContent='Use the video controls to pause, replay or expand.'}
+movie.onerror=()=>{if(!movie.hidden){movie.hidden=true;still.hidden=false;still.src=skyFiles.gif}}
+still.onload=()=>{$('wxnote').textContent=still.src.endsWith('.gif')?'Showing the animated GIF because the video could not load.':'Latest available photo · Check the image timestamp.'}
+still.onerror=()=>{$('wxnote').textContent='Image unavailable. Open NOAA’s cloud animation using the link below.'}
+document.querySelectorAll('nav button').forEach((btn,i)=>btn.addEventListener('click',()=>{if(i===3)weatherView(true);else movie.pause()}))
+let saveSeq=0
+async function saveSky(ext){
+ const seq=++saveSeq,url=skyFiles[ext],out=$('savestatus')
+ out.textContent='Preparing '+ext.toUpperCase()+'…'
+ try{
+ const res=await fetch(url,{signal:AbortSignal.timeout(15000)})
+ if(!res.ok)throw Error()
+ const file=await res.blob()
+ if(!file.size||file.type.includes('text'))throw Error()
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='SnowWatch-Utah-'+new Date().toISOString().slice(0,10)+'.'+ext;a.target='_self';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ if(seq===saveSeq)out.textContent='Download requested. Check your browser’s Downloads list.'
+ }catch{
+ if(seq===saveSeq)out.innerHTML='<a href="'+url+'">Open '+ext.toUpperCase()+' directly ↗</a> Then right-click and choose “Save '+(ext==='mp4'?'video':'image')+' as…” or press Ctrl+S.'
+ }
+}
+$('refresh').onclick=refresh;$('limit').oninput=()=>{draw()};refresh()
+</script></body></html>
