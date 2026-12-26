@@ -70,8 +70,9 @@ dialog button{float:none;min-height:44px}button[hidden]{display:none!important}
 #cards article>div:first-child>b{font-size:11px}
 header button{float:right;display:block}header h1{font-size:17px}header>div:first-of-type{clear:both}
 }
+@media (display-mode: standalone),(display-mode: minimal-ui),(display-mode: window-controls-overlay){#install{display:none!important}}
 </style>
-<body data-tab="0"><dialog id=guide><h2>Install SnowWatch</h2><button hidden id=native>Install on this device</button><p><b>iPhone or iPad</b><br>In Safari, tap Share → Add to Home Screen. Enable Open as Web App if offered, then tap Add.</p><p><b>Android</b><br>In Chrome, tap ⋮ → Add to Home screen → Install.</p><p>Open once online after installation. Wait for “Offline ready” and recent readings before leaving coverage. Only the app and saved station readings work offline. Maps, forecasts and avalanche reports need service.</p><button onclick="document.getElementById('guide').close()">Close</button></dialog><header><button id=install>Install</button><button id=refresh>Refresh ↻</button><small>UTAH &nbsp; / &nbsp; SNOWMOBILE FIELD REPORT</small><h1>SnowWatch * Utah</h1><div style="display:flex;flex-wrap:wrap;gap:0 12px;margin-bottom:3px"><b>FrankD</b><a style="color:#b9ecff" href="mailto:redrockengr@gmail.com">redrockengr@gmail.com</a></div><div id=statusline></div><div id=offlineState></div></header>
+<body data-tab="0"><dialog id=guide><h2>Install SnowWatch</h2><button hidden id=native>Install on this device</button><p><b>iPhone or iPad</b><br>In Safari, tap Share → Add to Home Screen. Enable Open as Web App if offered, then tap Add.</p><p><b>Android</b><br>In Chrome, tap ⋮ → Add to Home screen → Install.</p><p>Open once online after installation. Wait for “Offline ready” and recent readings before leaving coverage. Only the app and saved station readings work offline. Maps, forecasts and avalanche reports need service.</p><button onclick="document.getElementById('guide').close()">Close</button></dialog><header><button id=install hidden>Install</button><button id=refresh>Refresh ↻</button><small>UTAH &nbsp; / &nbsp; SNOWMOBILE FIELD REPORT</small><h1>SnowWatch * Utah</h1><div style="display:flex;flex-wrap:wrap;gap:0 12px;margin-bottom:3px"><b>FrankD</b><a style="color:#b9ecff" href="mailto:redrockengr@gmail.com">redrockengr@gmail.com</a></div><div id=statusline></div><div id=offlineState></div></header>
 <aside><label>Flag depths below <input id=limit type=number min=0 max=200 value=36> inches</label><div><b>On the mountain</b> · Each station measures snow at one spot. Depth and powder can vary with elevation, wind and tree cover. Rocks and stumps may still be hidden.</div></aside>
 <nav id=tabs><button class=on>Depths</button><button>Map</button><button>Avalanche</button><button>Weather</button></nav><section id=cards></section>
 <section id=panels style="grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr))">
@@ -186,18 +187,29 @@ let top=Math.max(24,...a)+4,pts=a.map((v,k)=>[25+k*84,110-v/top*90])
 return '<article><div><small>#'+id+' &nbsp; / &nbsp; '+ft.toLocaleString('en-US')+' ft</small><h2>'+n+'</h2><b>'+ (t?(live?'Recent':'Saved')+' · '+stamp(t)+' MST':'No saved observation')+'</b><div><strong>'+fmt(d)+'″</strong> depth <em>'+(!live?'':d<+$('limit').value?'⚑ Below filter':'Meets filter')+'</em></div><i style="background:'+(live?color(d):'#a1adb5')+'"></i><span class=net>24h net '+fmt(c)+'″ &nbsp; · &nbsp; SWE '+fmt(w)+'″</span><hr></div><div><b>'+outlook+'</b></div><details '+(window.innerWidth>760||expanded.has(id)?'open':'')+' data-id="'+id+'"><summary>72-hour breakdown & links</summary><div>'+(graph?'<svg viewBox="0 0 302 135"><path d="M25 110 H277" stroke="#c5d5df"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="#0079a5" stroke-width="3" stroke-dasharray="6 3"/>'+pts.map(([x,y],k)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#006689"/><text text-anchor="middle" x="'+x+'" y="'+(y-9)+'">'+fmt(a[k])+'″</text><text text-anchor="middle" x="'+x+'" y="130">'+stamp((k?data[i].start:t)+k*24*H).slice(5,10)+'</text>').join('')+'</svg>':'<p>'+(f?'Total depth unavailable':'See the local forecast below.')+'</p>')+'<table><tr><th>End</th><th>Depth″</th><th>New″</th><th>Cold″</th></tr>'+rows+'</table><small>New snow per day · Cold is the portion at 25°F or below · — unavailable</small></div><div><a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum='+id+'">NRCS</a><a href="https://forecast.weather.gov/MapClick.php?lat='+lat+'&lon='+lon+'">Local forecast ↗</a><a href="https://www.google.com/maps/search/?api=1&query='+lat+','+lon+'">Terrain ↗</a></div></details></article>'}).join('')
 renderTerrain()
 }
-async function get(url){let r=await fetch(url,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();return r.json()}
+async function get(url){let r=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();return r.json()}
+const intervalMs=15*60*1000
+let lastCheck=0,timer,again=false
+function schedule(){
+ clearTimeout(timer)
+ if(document.hidden||!navigator.onLine||busy)return
+ const delay=Math.max(0,lastCheck+intervalMs-Date.now())
+ timer=setTimeout(()=>{if(!document.hidden&&navigator.onLine)return refresh()},delay)
+}
 async function refresh(){
 if(busy)return;
+clearTimeout(timer);lastCheck=Date.now()
 const start=Math.floor(Date.now()/H)*H;busy=true;$('refresh').disabled=true
-data=seed.map(s=>({s,start,d:null,t:null,...saved(s[1])}));draw()
+const next=seed.map(s=>({s,start,d:null,t:null,...saved(s[1])}))
+if(!data||!navigator.onLine)data=next
+draw()
 if(!navigator.onLine){busy=false;$('refresh').disabled=false;draw();return}
-await Promise.allSettled(data.map(async o=>{
+await Promise.allSettled(next.map(async o=>{
 let [,id,ft,lat,lon]=o.s
 try{let raw=await get('https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets='+id+':UT:SNTL&elements=SNWD,WTEQ&duration=HOURLY&beginDate='+stamp(Date.now()-72*H).slice(0,10)+'&endDate='+stamp(Date.now()+24*H).slice(0,10))
 let vals=k=>raw[0].data.find(e=>e.stationElement.elementCode===k)?.values.filter(v=>Number.isFinite(v.value)&&v.value>=0).map(v=>[Date.parse(v.date.slice(0,16)+'-07:00'),v.value]).sort((a,b)=>b[0]-a[0])||[]
 let depths=vals('SNWD'),[t,d]=depths.find(([t])=>t<=Date.now()&&Date.now()-t<8*H),prev=depths.find(v=>v[0]===t-24*H)
-Object.assign(o,{t,d,live:true,c:prev?d-prev[1]:null,w:vals('WTEQ').find(v=>v[0]===t)?.[1]});remember(o);draw()
+Object.assign(o,{t,d,live:true,c:prev?d-prev[1]:null,w:vals('WTEQ').find(v=>v[0]===t)?.[1]});remember(o)
 }catch{}
 let t=start
 let {hourly:h}=await get('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&elevation='+Math.round(ft*.3048)+'&hourly=snow_depth,snowfall,temperature_2m&temperature_unit=fahrenheit&past_days=1&forecast_days=5&timeformat=unixtime')
@@ -206,7 +218,9 @@ o.f=[1,2,3].map(j=>{let end=k+24*j,snow=0,cold=0
 for(let u=end-23;u<=end;u++){if(![h.snowfall[u],h.temperature_2m[u]].every(Number.isFinite))throw Error()
 snow+=h.snowfall[u]/2.54;if(h.temperature_2m[u]<=25)cold+=h.snowfall[u]/2.54}
 return {snow,cold,delta:[h.snow_depth?.[end],h.snow_depth?.[base]].every(Number.isFinite)?(h.snow_depth[end]-h.snow_depth[base])/0.0254:null}})
-}));if(!navigator.onLine)invalidate();busy=false;$('refresh').disabled=false;draw()}
+}));data=next;if(!navigator.onLine)invalidate();busy=false;$('refresh').disabled=false;draw()
+if(again){lastCheck=0;again=false}
+schedule()}
 const skyFiles={mp4:'https://cdn.star.nesdis.noaa.gov/WFO/slc/GEOCOLOR/GOES18-SLC-GEOCOLOR-600x600.mp4',gif:'https://cdn.star.nesdis.noaa.gov/WFO/slc/GEOCOLOR/GOES18-SLC-GEOCOLOR-600x600.gif',jpg:'https://cdn.star.nesdis.noaa.gov/WFO/slc/GEOCOLOR/1200x1200.jpg'}
 const movie=$('movie'),still=$('still')
 $('points').innerHTML=seed.map(s=>'<a href="https://forecast.weather.gov/MapClick.php?lat='+s[3]+'&amp;lon='+s[4]+'">'+s[0]+' ↗</a>').join('')
@@ -244,19 +258,27 @@ function saved(id){try{const a=JSON.parse(localStorage.getItem('station:'+id));i
 let cached=false,storageOK=true,promptEvent
 function remember({s,d,t,w,c}){try{localStorage.setItem('station:'+s[1],JSON.stringify({d,t,w,c}))}catch{storageOK=false}}
 function networkLabel(){
- $('offlineState').textContent=(navigator.onLine?'':'Offline · saved readings only · ')+(cached?'Offline ready':('serviceWorker' in navigator?'Preparing offline access…':'Offline app unavailable'))+(storageOK?'':' · Reading storage unavailable')
+ $('offlineState').textContent=(navigator.onLine?'':'Offline · saved readings only · ')+(cached?'Offline ready':('serviceWorker' in navigator?'Preparing offline access…':'Offline app unavailable'))+(storageOK?'':' · Reading storage unavailable')+(navigator.onLine?' · Auto-refresh every 15 min':'')
 }
 function invalidate(){for(const o of data){o.live=false;delete o.f}}
-window.addEventListener('offline',()=>{invalidate();draw()})
-window.addEventListener('online',()=>{if(busy)setTimeout(refresh,25000);else refresh()})
+window.addEventListener('offline',()=>{clearTimeout(timer);invalidate();draw()})
+window.addEventListener('online',()=>{lastCheck=0;again=busy;schedule()})
 function age(){if(!data)return;let changed=false;for(const o of data){if(o.live&&Date.now()-o.t>=8*H){o.live=false;changed=true}if(o.f&&Date.now()-o.start>=H){delete o.f;changed=true}}if(changed)draw()}
 setInterval(age,60000)
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){age();if(data&&Date.now()-data[0].start>=H)refresh()}})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)age();schedule();syncInstall()})
 $('install').onclick=()=>$('guide').showModal()
-$('install').hidden=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;$('native').hidden=false})
+const mode=matchMedia('(display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay)')
+function syncInstall(){
+ let installed=mode.matches||navigator.standalone===true||document.referrer?.startsWith('android-app://')
+ try{if(installed)localStorage.setItem('swInstalled','yes');installed=installed||localStorage.getItem('swInstalled')==='yes'}catch{}
+ $('install').hidden=!!installed
+}
+mode.addEventListener?.('change',syncInstall)
+window.addEventListener('pageshow',()=>{syncInstall();schedule()})
+syncInstall()
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;$('native').hidden=false;if(!mode.matches&&!navigator.standalone){try{localStorage.removeItem('swInstalled')}catch{}syncInstall()}})
 $('native').onclick=async()=>{if(promptEvent){await promptEvent.prompt();promptEvent=null;$('native').hidden=true}}
-window.addEventListener('appinstalled',()=>{$('install').hidden=true;$('guide').close()})
+window.addEventListener('appinstalled',()=>{$('install').hidden=true;try{localStorage.setItem('swInstalled','yes')}catch{};$('guide').close()})
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{cached=true;networkLabel()}).catch(()=>{$('offlineState').textContent='Offline setup failed. Reload online.'})
 $('refresh').onclick=refresh;$('limit').oninput=()=>{draw()};refresh()
 </script></body></html>
