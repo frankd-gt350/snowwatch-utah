@@ -77,6 +77,13 @@ header button{float:right;display:block}header h1{font-size:17px}header>div:firs
 @media(min-width:1200px){body{max-width:1550px}#cards{grid-template-columns:repeat(5,minmax(0,1fr))}#cards h2{font-size:16px}#cards a{margin-right:7px;font-size:12px}#cards svg{height:auto}}
 @media(min-width:761px) and (max-width:1199px){#cards{grid-template-columns:repeat(6,minmax(0,1fr))}#cards article{grid-column:span 2}#cards article:nth-child(n+4){grid-column:span 3}}
 @media(max-width:760px){#cards article>div:first-child>div{grid-row:1/4}}
+
+#cards .snowbox{grid-column:1/-1;background:#e5f4f5;border-left:3px solid #117980;border-radius:6px;padding:6px 8px;margin:6px 0 0;font-size:13px;line-height:1.55}
+#cards .snowbox b{color:#104d57;font-size:13px}
+#cards .history{font-size:13px;border-bottom:1px solid #d6e3eb}
+#cards .history svg{display:block;width:100%;height:auto}
+#cards .history text{font:13px system-ui;text-anchor:middle;fill:#183f57}
+#cards .history small{display:block;padding-bottom:8px}
 </style>
 <body data-tab="0"><header><button id=refresh>Refresh ↻</button><small>UTAH &nbsp; / &nbsp; SNOWMOBILE FIELD REPORT</small><h1>SnowWatch * Utah</h1><div style="display:flex;flex-wrap:wrap;gap:0 12px;margin-bottom:3px"><b>FrankD</b><a style="color:#b9ecff" href="mailto:redrockengr@gmail.com">redrockengr@gmail.com</a></div><div id=statusline></div><div id=offlineState></div></header>
 <aside><label>Flag depths below <input id=limit type=number min=0 max=200 value=36> inches</label><div><b>On the mountain</b> · Each station measures snow at one spot. Depth and powder can vary with elevation, wind and tree cover. Rocks and stumps may still be hidden.</div></aside>
@@ -109,7 +116,7 @@ header button{float:right;display:block}header h1{font-size:17px}header>div:firs
 <p><a href="https://www.star.nesdis.noaa.gov/GOES/wfo_band.php?band=GEOCOLOR&amp;length=24&amp;wfo=slc">Open NOAA’s cloud animation ↗</a></p>
 </div></div>
 <details><summary>Regional weather and Salt Lake City</summary><a href="https://graphical.weather.gov/sectors/centrockies.php?element=Wx">Regional weather map</a><a href="https://graphical.weather.gov/sectors/centrockies.php?element=MaxT">Regional high temperatures</a><a href="https://forecast.weather.gov/MapClick.php?lat=40.7603&lon=-111.8882">Salt Lake City</a><a href="https://forecast.weather.gov/MapClick.php?lat=40.7603&lon=-111.8882&FcstType=graphical">Salt Lake City hourly</a></details><hr><details open><summary>How to read the projections</summary>
-<p>NRCS SNOTEL provisional depth is the base. SWE is its water content in inches. A 24-hour depth change includes settling and wind. Fresh snowfall and soft powder are not measured here. Cold snow counts modeled snowfall during hours at or below 25°F, a rough powder indicator that ignores crust and wind.</p>
+<p>Surface estimates use 24-hour station depth change and modeled weather. A gain with temperatures at or below 25°F suggests dry powder. Warmer conditions suggest denser or wet snow. A drop back to freezing after a thaw flags possible crust. Wind at 15 mph or gusts at 25 mph trigger a wind flag. These are unvalidated rules of thumb. Snow texture, wind loading and avalanche danger cannot be established from these estimates. Check the Avalanche tab. Freezing level is the modeled 32°F elevation, which can differ from snow level.</p><p>NRCS SNOTEL provisional depth is the base. SWE is its water content in inches. A 24-hour depth change includes settling and wind. Fresh snowfall and soft powder are not measured here. Cold snow counts modeled snowfall during hours at or below 25°F, a rough powder indicator that ignores crust and wind.</p>
 <p>When connected, the chart adds the change in <a href="https://open-meteo.com/">Open-Meteo</a> hourly snow depth to the observed base, with a zero floor. Snowfall totals are shown separately. Station coordinates are rounded. Grid elevation and wind exposure can differ. These estimates have not been backtested.</p>
 <p>Snowfall forecasts start at the hour of refresh. Each row shows a separate 24-hour period. Saved observations are timestamped and may be stale. A total depth projection requires a recent station reading and modeled depth. Times use fixed MST.</p></details><details><summary>How to add SnowWatch to your home screen</summary><p><b>iPhone or iPad</b><br>In Safari, tap Share → Add to Home Screen. Enable Open as Web App if offered, then tap Add.</p><p><b>Android</b><br>In Chrome, tap ⋮ → Add to Home screen → Install.</p><p>Open once online after installation. Wait for “Offline ready” and recent readings before leaving coverage. Only the app and saved station readings work offline. Maps, forecasts and avalanche reports need service.</p></details></article>
 <div id=summary>Boondocking · Station depth includes fresh snow. Cold snowfall is a powder estimate. <a target="_blank" href="https://utahavalanchecenter.org/">Current avalanche bulletin ↗</a></div><script>
@@ -182,6 +189,62 @@ function setupMap(){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('terrain').classList.contains('expanded'))expandMap()})
 }
 if(typeof ResizeObserver!=='undefined')setupMap()
+
+const utah=new Intl.DateTimeFormat('en-US',{timeZone:'America/Denver',hour:'2-digit',hourCycle:'h23'})
+const hour=t=>Number(utah.format(t))
+const valid=Number.isFinite
+function overnight(points,now){
+  let end=Math.floor(now/H)*H
+  while(hour(end)>6 && hour(end)<18)end-=H
+  let start=end
+  while(hour(start)!==18)start-=H
+  const base=points.find(p=>p[0]===start)
+  const last=points.find(p=>p[0]<=end && p[0]>start)
+  if(!base||!last||end-last[0]>2*H)return '—'
+  return (last[1]>base[1]?'+':'')+(last[1]-base[1])+'″ to '+(hour(last[0])%12||12)+(hour(last[0])<12?'am':'pm')
+}
+function conditions(h,k,o){
+  const at=name=>h[name]?.[k],temp=at('temperature_2m'),speed=at('wind_speed_10m'),gust=at('wind_gusts_10m'),deg=at('wind_direction_10m'),level=at('freezing_level_height')
+  const temps=h.temperature_2m.slice(k,k+24),past=h.temperature_2m.slice(k-23,k+1)
+  const range=temps.length===24&&temps.every(valid)
+  const thaw=range && temps.some((v,i)=>v<=32&&temps.slice(0,i).some(n=>n>32))
+  const wind=valid(speed)&&speed>=15||valid(gust)&&gust>=25
+  let label='Unknown'
+  if(o.live && o.d===0)label='No base measured'
+  else if(o.live && past.length===24 && past.every(valid)&&valid(speed)&&valid(gust)){
+    if(wind)label='Wind effects possible'
+    else if(temp<=32&&Math.max(...past)>32)label='Crust possible'
+    else if(o.c>0)label=temp>32?'Wet snow possible':Math.max(...past)<=25?'Dry powder possible':'Denser snow possible'
+    else if(valid(o.c))label='Unknown (no 24h gain)'
+  }
+  const dir=valid(deg)?['N','NE','E','SE','S','SW','W','NW'][Math.round(deg/45)%8]+' ':''
+  return {label,wind,now:(valid(temp)?Math.round(temp)+'°F':'—')+' · Wind '+(valid(speed)?dir+Math.round(speed)+' mph':'—'),
+    gust:valid(gust)?Math.round(gust)+' mph':'—',level:valid(level)?(Math.round(level/30.48)*100).toLocaleString('en-US')+' ft':'—',
+    range:range?Math.round(Math.min(...temps))+'° to '+Math.round(Math.max(...temps))+'°F':'—',
+    cycle:!range?'—':thaw?'Thaw then refreeze possible':Math.min(...temps)<=32&&Math.max(...temps)>32?'Warming above freezing':'No crossing forecast'}
+}
+function week(o){
+  if(!o.live)return 'History unavailable'
+  const points=Array.from({length:8},(_,i)=>o.points.find(p=>p[0]===o.t-(7-i)*24*H)?.[1])
+  const values=points.filter(valid)
+  if(values.length<2)return 'History unavailable'
+  const low=Math.max(0,Math.min(...values)-2),span=Math.max(...values)+2-low
+  const y=v=>89-(v-low)*65/span
+  return '<svg role="img" aria-label="Depth in inches, oldest first. '+points.map(v=>valid(v)?v:'missing').join(', ')+'" viewBox="0 0 320 123">'+points.map((v,i)=>{
+    const x=20+i*40,prev=points[i-1]
+    return (valid(prev)&&valid(v)?'<line x1="'+(x-40)+'" x2="'+x+'" y1="'+y(prev)+'" y2="'+y(v)+'" stroke="#078188" stroke-width="3"/>':'')+
+    (valid(v)?'<circle cx="'+x+'" cy="'+y(v)+'" r="4" fill="#075779"/><text x="'+x+'" y="'+(y(v)-10)+'">'+v+'</text>':'')+
+    '<text x="'+x+'" y="115">'+stamp(o.t-(7-i)*24*H).slice(5,10).replace('-','/')+'</text>'
+  }).join('')+'</svg>'
+}
+function rider(o){
+ const m=o.f&&o.weather,key='wx'+o.s[1]
+ return '<div class="snowbox"><b>Surface estimate · '+(m?.label||'Unknown')+'</b><br>Overnight change '+(o.live?overnight(o.points,Date.now()):'—')+'<br>'+(m?'Model · ':'')+(m?.now||'Weather unavailable')+
+ (m?.wind?'<br><b>Wind loading possible · Check Avalanche</b>':'')+'</div>'+
+ '<details class="history" data-id="'+key+'" '+(expanded.has(key)?'open':'')+'><summary>Wind, freezing & 7-day depth</summary>'+
+ (m?'Model · '+stamp(o.start).slice(11)+' MST<br>Gusts '+m.gust+' · Freezing level '+m.level+'<br>Next 24h · '+m.range+'<br>'+m.cycle+'<hr>':'')+
+ '<b>Station depth · inches</b><br>'+week(o)+'<small>Overnight is net depth change from 6 pm to 6 am Utah time, or the latest available hour. Settling and drifting affect readings. A dash means unavailable.</small></details>'
+}
 function draw(){
 networkLabel()
 let max=Math.max(...data.map(s=>s.d)),live=data.filter(s=>s.live).length
@@ -197,7 +260,7 @@ a.push(v);rows+='<tr><td>+'+24*j+'h</td><td>'+fmt(v)+'</td><td>'+fmt(r)+'</td><t
 let outlook=!navigator.onLine?'Offline · forecast unavailable':busy&&!f?'Checking snowfall…':!f?'Snow forecast unavailable':fmt(f[0].snow)+'″ new in 24h · '+fmt(f.reduce((a,b)=>a+b.snow,0))+'″ total in 72h'
 let graph=live&&a.every(Number.isFinite)
 let top=Math.max(24,...a)+4,pts=a.map((v,k)=>[25+k*84,110-v/top*90])
-return '<article><div><small>#'+id+' &nbsp; / &nbsp; '+ft.toLocaleString('en-US')+' ft'+(id===330?'<span class="proxy">Nearby station · Beaver Divide</span>':'')+'</small><h2>'+n+'</h2><b>'+ (t?(live?'Recent':'Saved')+' · '+stamp(t)+' MST':'No saved observation')+'</b><div><strong>'+fmt(d)+'″</strong> depth <em>'+(!live?'':d<+$('limit').value?'⚑ Below filter':'Meets filter')+'</em></div><i style="background:'+(live?color(d):'#a1adb5')+'"></i><span class=net>24h net '+fmt(c)+'″ &nbsp; · &nbsp; SWE '+fmt(w)+'″</span><hr></div><div><b>'+outlook+'</b></div><details '+(window.innerWidth>760||expanded.has(id)?'open':'')+' data-id="'+id+'"><summary>72-hour breakdown & links</summary><div>'+(graph?'<svg viewBox="0 0 302 135"><path d="M25 110 H277" stroke="#c5d5df"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="#0079a5" stroke-width="3" stroke-dasharray="6 3"/>'+pts.map(([x,y],k)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#006689"/><text text-anchor="middle" x="'+x+'" y="'+(y-9)+'">'+fmt(a[k])+'″</text><text text-anchor="middle" x="'+x+'" y="130">'+stamp((k?data[i].start:t)+k*24*H).slice(5,10)+'</text>').join('')+'</svg>':'<p>'+(f?'Total depth unavailable':'See the local forecast below.')+'</p>')+'<table><tr><th>End</th><th>Depth″</th><th>New″</th><th>Cold″</th></tr>'+rows+'</table><small>New snow per day · Cold is the portion at 25°F or below · — unavailable</small></div><div><a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum='+id+'">NRCS</a><a href="https://forecast.weather.gov/MapClick.php?lat='+lat+'&lon='+lon+'">Local forecast ↗</a><a href="https://www.google.com/maps/search/?api=1&query='+lat+','+lon+'">Terrain ↗</a></div></details></article>'}).join('')
+return '<article><div><small>#'+id+' &nbsp; / &nbsp; '+ft.toLocaleString('en-US')+' ft'+(id===330?'<span class="proxy">Nearby station · Beaver Divide</span>':'')+'</small><h2>'+n+'</h2><b>'+ (t?(live?'Recent':'Saved')+' · '+stamp(t)+' MST':'No saved observation')+'</b><div><strong>'+fmt(d)+'″</strong> depth <em>'+(!live?'':d<+$('limit').value?'⚑ Below filter':'Meets filter')+'</em></div><i style="background:'+(live?color(d):'#a1adb5')+'"></i><span class=net>24h net '+fmt(c)+'″ &nbsp; · &nbsp; SWE '+fmt(w)+'″</span><hr></div><div><b>'+outlook+'</b></div>'+rider(data[i])+'<details '+(window.innerWidth>760||expanded.has(id)?'open':'')+' data-id="'+id+'"><summary>72-hour breakdown & links</summary><div>'+(graph?'<svg viewBox="0 0 302 135"><path d="M25 110 H277" stroke="#c5d5df"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="#0079a5" stroke-width="3" stroke-dasharray="6 3"/>'+pts.map(([x,y],k)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#006689"/><text text-anchor="middle" x="'+x+'" y="'+(y-9)+'">'+fmt(a[k])+'″</text><text text-anchor="middle" x="'+x+'" y="130">'+stamp((k?data[i].start:t)+k*24*H).slice(5,10)+'</text>').join('')+'</svg>':'<p>'+(f?'Total depth unavailable':'See the local forecast below.')+'</p>')+'<table><tr><th>End</th><th>Depth″</th><th>New″</th><th>Cold″</th></tr>'+rows+'</table><small>New snow per day · Cold is the portion at 25°F or below · — unavailable</small></div><div><a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum='+id+'">NRCS</a><a href="https://forecast.weather.gov/MapClick.php?lat='+lat+'&lon='+lon+'">Local forecast ↗</a><a href="https://www.google.com/maps/search/?api=1&query='+lat+','+lon+'">Terrain ↗</a></div></details></article>'}).join('')
 renderTerrain()
 }
 async function get(url){let r=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();return r.json()}
@@ -219,15 +282,15 @@ draw()
 if(!navigator.onLine){busy=false;$('refresh').disabled=false;draw();return}
 await Promise.allSettled(next.map(async o=>{
 let [,id,ft,lat,lon]=o.s
-try{let raw=await get('https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets='+id+':UT:SNTL&elements=SNWD,WTEQ&duration=HOURLY&beginDate='+stamp(Date.now()-72*H).slice(0,10)+'&endDate='+stamp(Date.now()+24*H).slice(0,10))
+try{let raw=await get('https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets='+id+':UT:SNTL&elements=SNWD,WTEQ&duration=HOURLY&beginDate='+stamp(Date.now()-9*24*H).slice(0,10)+'&endDate='+stamp(Date.now()+24*H).slice(0,10))
 let vals=k=>raw[0].data.find(e=>e.stationElement.elementCode===k)?.values.filter(v=>Number.isFinite(v.value)&&v.value>=0).map(v=>[Date.parse(v.date.slice(0,16)+'-07:00'),v.value]).sort((a,b)=>b[0]-a[0])||[]
 let depths=vals('SNWD'),[t,d]=depths.find(([t])=>t<=Date.now()&&Date.now()-t<8*H),prev=depths.find(v=>v[0]===t-24*H)
-Object.assign(o,{t,d,live:true,c:prev?d-prev[1]:null,w:vals('WTEQ').find(v=>v[0]===t)?.[1]});remember(o)
+Object.assign(o,{points:depths,t,d,live:true,c:prev?d-prev[1]:null,w:vals('WTEQ').find(v=>v[0]===t)?.[1]});remember(o)
 }catch{}
 let t=start
-let {hourly:h}=await get('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&elevation='+Math.round(ft*.3048)+'&hourly=snow_depth,snowfall,temperature_2m&temperature_unit=fahrenheit&past_days=1&forecast_days=5&timeformat=unixtime')
+let {hourly:h}=await get('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&elevation='+Math.round(ft*.3048)+'&hourly=snow_depth,snowfall,temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,freezing_level_height&wind_speed_unit=mph&temperature_unit=fahrenheit&past_days=1&forecast_days=5&timeformat=unixtime')
 o.start=start;let k=h.time.indexOf(t/1000),base=h.time.indexOf(o.t/1000);if(k<0)throw Error()
-o.f=[1,2,3].map(j=>{let end=k+24*j,snow=0,cold=0
+o.weather=conditions(h,k,o);o.f=[1,2,3].map(j=>{let end=k+24*j,snow=0,cold=0
 for(let u=end-23;u<=end;u++){if(![h.snowfall[u],h.temperature_2m[u]].every(Number.isFinite))throw Error()
 snow+=h.snowfall[u]/2.54;if(h.temperature_2m[u]<=25)cold+=h.snowfall[u]/2.54}
 return {snow,cold,delta:[h.snow_depth?.[end],h.snow_depth?.[base]].every(Number.isFinite)?(h.snow_depth[end]-h.snow_depth[base])/0.0254:null}})
@@ -266,7 +329,7 @@ async function saveSky(ext){
  }
 }
 const expanded=new Set()
-$('cards').addEventListener('toggle',e=>{const el=e.target;if(el.isConnected&&el.tagName==='DETAILS'){let id=Number(el.dataset.id);if(el.open)expanded.add(id);else expanded.delete(id)}},true)
+$('cards').addEventListener('toggle',e=>{const el=e.target;if(el.isConnected&&el.tagName==='DETAILS'){let id=Number(el.dataset.id)||el.dataset.id;if(el.open)expanded.add(id);else expanded.delete(id)}},true)
 function saved(id){try{const a=JSON.parse(localStorage.getItem('station:'+id));if(a&&Number.isFinite(a.d)&&a.d>=0&&Number.isFinite(a.t)&&a.t<=Date.now())return {d:a.d,t:a.t,w:Number.isFinite(a.w)?a.w:null,c:Number.isFinite(a.c)?a.c:null}}catch{}return {}}
 let cached=false,storageOK=true
 function remember({s,d,t,w,c}){try{localStorage.setItem('station:'+s[1],JSON.stringify({d,t,w,c}))}catch{storageOK=false}}
