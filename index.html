@@ -363,4 +363,83 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)age();sche
 window.addEventListener('pageshow',schedule)
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{cached=true;networkLabel()}).catch(()=>{$('offlineState').textContent='Offline setup failed. Reload online.'})
 $('refresh').onclick=refresh;$('limit').oninput=()=>{draw()};refresh()
-</script></body></html>
+</script><style>
+#join{float:none;background:transparent;border:none;color:white;text-decoration:underline;padding:5px 0;font-weight:600}
+#rider{width:min(94vw,410px);border:0;border-radius:16px;padding:20px;color:#14294e;max-height:92dvh}
+#rider::backdrop{background:#10283fc4}
+#rider input:not([type=checkbox]){display:block;width:100%;font-size:16px;margin:3px 0 10px;padding:9px}
+#rider button{float:none;min-height:44px;margin:6px 4px 0 0}
+#rider button[type=submit]{background:#006963;color:white}
+#rider p{font-size:14px}
+</style>
+<button hidden id="join">Rider registration</button>
+<dialog id="rider" aria-labelledby="regTitle">
+<h2 id="regTitle">SnowWatch rider registration</h2>
+<p>Registration is optional. SnowWatch logs an install or first launch with a random ID and time, even if you skip. FrankD keeps this rider list in a private Google Sheet. For changes or removal, email redrockengr@gmail.com.</p>
+<form method="post" target="_self" id="regForm">
+<label>First name<input name="first" autocomplete="given-name" maxlength="60" required></label>
+<label>Last name<input name="last" autocomplete="family-name" maxlength="60" required></label>
+<label>Cell number<input type="tel" name="cell" autocomplete="tel" maxlength="24" required></label>
+<label>Email<input type="email" name="email" autocomplete="email" maxlength="150" required></label>
+<input name="website" hidden tabindex="-1" autocomplete="off">
+<label><input type="checkbox" name="consent" required> I agree to share these details with FrankD for SnowWatch registration.</label>
+<p id="regStatus" role="status"></p>
+<button type="submit">Register</button><button type="button" id="regSkip">Skip</button>
+</form></dialog>
+<script>
+(()=>{
+const endpoint='https://script.google.com/macros/s/AKfycbz7lxFLh_LA7JBsCNmYzDbp8s-dg-Ly5DDkzMWDwewiAVTS4pGzkIKMNF0vafJZDOLXfA/exec'
+if(!endpoint.startsWith('https://script.google.com/macros/s/'))return
+const el=id=>document.getElementById(id), dialog=el('rider'),form=el('regForm'),join=el('join')
+document.querySelector('header').append(join)
+document.body.append(dialog)
+const read=k=>{try{return localStorage.getItem('rider:'+k)}catch{}}
+const write=(k,v)=>{try{localStorage.setItem('rider:'+k,v)}catch{}}
+const id=read('id')||crypto.randomUUID(), regID=read('regID')||crypto.randomUUID()
+write('regID',regID)
+write('id',id)
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true
+async function post(fields){
+ const r=await fetch(endpoint,{method:'POST',body:new URLSearchParams({...fields,id:fields.kind==='register'?regID:id}),credentials:'omit',keepalive:true,referrerPolicy:'no-referrer',signal:AbortSignal.timeout(25000)})
+ if(!r.ok||!(await r.json()).ok)throw Error()
+}
+let sending=false
+async function notify(kind){
+ if(read('sent')||sending||read('id')!==id)return
+ write('pending',kind)
+ if(!navigator.onLine)return
+ sending=true
+ try{await post({kind});write('sent','1')}catch{}finally{sending=false}
+}
+window.addEventListener('appinstalled',()=>notify('accepted'))
+const retry=()=>{const kind=read('pending')||(standalone?'launch':'');if(kind)notify(kind)}
+window.addEventListener('online',retry)
+retry()
+if(read('choice')==='registered')return
+join.hidden=false
+join.onclick=()=>dialog.showModal()
+el('regSkip').onclick=()=>dialog.close()
+dialog.onclose=()=>{if(read('choice')!=='registered')write('choice','skip');form.reset()}
+if(standalone&&!read('choice'))dialog.showModal()
+form.onsubmit=async event=>{
+ event.preventDefault()
+ const fields=Object.fromEntries(new FormData(form)),status=el('regStatus'),submit=form.querySelector('button[type=submit]')
+ if(!/^[^+\s@][^\s@]*@[^\s@]+\.[^\s@]+$/.test(fields.email)){status.textContent='Enter a valid email address.';return}
+ if(!fields.first.trim()||!fields.last.trim()||!/^\+?[\d ().-]+$/.test(fields.cell)||!/^\d{10,15}$/.test(fields.cell.replace(/\D/g,''))){status.textContent='Enter both names and a cell number with 10 to 15 digits.';return}
+ submit.disabled=true
+ status.textContent='Saving registration…'
+ try{
+ await post({...fields,kind:'register'})
+ write('choice','registered')
+ form.reset()
+ join.hidden=true
+ form.replaceChildren()
+ const done=document.createElement('button')
+ done.type='button';done.textContent='Done';done.onclick=()=>dialog.close()
+ form.append('Thank you. Your registration is saved. ',done)
+ }catch{status.textContent='Could not confirm registration. Check your connection and try again.'}
+ finally{submit.disabled=false}
+}
+})()
+</script>
+</body></html>
