@@ -367,7 +367,7 @@ $('refresh').onclick=refresh;$('limit').oninput=()=>{draw()};refresh()
 #join{float:none;background:transparent;border:none;color:white;text-decoration:underline;padding:5px 0;font-weight:600}
 #rider{width:min(94vw,410px);border:0;border-radius:16px;padding:20px;color:#14294e;max-height:92dvh}
 #rider::backdrop{background:#10283fc4}
-#rider input:not([type=checkbox]){display:block;width:100%;font-size:16px;margin:3px 0 10px;padding:9px}
+#rider input[hidden]{display:none!important}#rider input[type=checkbox]{width:18px;height:18px;vertical-align:middle}#rider input:not([type=checkbox]):not([hidden]){display:block;width:100%;font-size:16px;margin:3px 0 10px;padding:9px}
 #rider button{float:none;min-height:44px;margin:6px 4px 0 0}
 #rider button[type=submit]{background:#006963;color:white}
 #rider p{font-size:14px}
