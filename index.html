@@ -84,6 +84,24 @@ header button{float:right;display:block}header h1{font-size:17px}header>div:firs
 #cards .history svg{display:block;width:100%;height:auto}
 #cards .history text{font:13px system-ui;text-anchor:middle;fill:#183f57}
 #cards .history small{display:block;padding-bottom:8px}
+
+/* Alpine palette. Original theme preserved in Git at original-phase1-theme. */
+header{background:linear-gradient(110deg,#14294e 5%,#154768 58%,#096264);box-shadow:inset 0 -3px #66d4c5}
+header small,header a{color:#c4f7f0!important}
+header #refresh{color:#193352;background:#ffda94;border-color:#ffe5b8;font-weight:700}
+header #refresh:hover{background:#ffebc5}
+header #refresh:disabled{background:#d4e2e9}
+#tabs button{background:#dcebf4;border-color:#a1bfd2;color:#183b60;font-weight:650}
+#tabs button:hover{background:#c1e8e7;color:#104851}
+#tabs button.on{background:#006963;color:white;border-color:#00534f;box-shadow:inset 0 -3px #73dfcb}
+#tabs button:focus-visible,header button:focus-visible{outline:3px solid #efa02d;outline-offset:1px}
+#cards article{--accent:#215fa2;--wash:#eaf3ff;background:linear-gradient(var(--wash),white 124px);border-top:4px solid var(--accent);box-shadow:0 2px 7px #16395312}
+#cards article:nth-child(2){--accent:#006b64;--wash:#e1f6f2}
+#cards article:nth-child(3){--accent:#644394;--wash:#f2edff}
+#cards article:nth-child(4){--accent:#914817;--wash:#fff1df}
+#cards article:nth-child(5){--accent:#28604c;--wash:#e6f5ea}
+#cards article h2,#cards article strong,#cards article summary,#cards article .snowbox b{color:var(--accent)}
+#cards article .snowbox{background:var(--wash);border-left-color:var(--accent)}
 </style>
 <body data-tab="0"><header><button id=refresh>Refresh ↻</button><small>UTAH &nbsp; / &nbsp; SNOWMOBILE FIELD REPORT</small><h1>SnowWatch * Utah</h1><div style="display:flex;flex-wrap:wrap;gap:0 12px;margin-bottom:3px"><b>FrankD</b><a style="color:#b9ecff" href="mailto:redrockengr@gmail.com">redrockengr@gmail.com</a></div><div id=statusline></div><div id=offlineState></div></header>
 <aside><label>Flag depths below <input id=limit type=number min=0 max=200 value=36> inches</label><div><b>On the mountain</b> · Each station measures snow at one spot. Depth and powder can vary with elevation, wind and tree cover. Rocks and stumps may still be hidden.</div></aside>
