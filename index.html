@@ -115,6 +115,25 @@ body:not([data-tab="0"]) #jump{display:none}
 #cards article:nth-child(9){--accent:#494c99;--wash:#f1f1ff}
 #cards article:nth-child(10){--accent:#28604c;--wash:#e6f5ea}
 @media(max-width:760px){#jump select{max-width:68%;min-height:44px}#tools select{min-height:44px}}
+
+#roads .wxgrid{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#radarFrame{background:#10283c;border-radius:10px;overflow:hidden;display:grid;place-items:center}
+#radarFrame,#sky video,#sky img{height:clamp(240px,calc(100dvh - 414px),540px)}
+#radarFrame img{width:100%;height:100%;min-height:0;object-fit:contain}
+#radarFrame{grid-template-rows:100%}
+#radarFrame span{color:white;padding:1em}
+#roads .wxrow button[aria-pressed=true]{background:#006963;color:white}
+#radarNote{font-size:12px;color:#38586b}
+#roads h2{margin:0 0 5px}
+#roads .wxrow{align-items:center}
+@media(max-width:700px){
+#roads .wxgrid{grid-template-columns:1fr;gap:6px}
+#radarFrame,#sky video,#sky img{height:clamp(158px,27dvh,295px)}
+#roads .wxrow{margin:3px 0}
+#roads .wxrow button,#roads .wxrow a{font-size:13px;padding:8px 6px}
+#roads h2{font-size:15px}
+#roads .wxgrid>div:first-child small{display:none}
+}
 </style>
 <body data-tab="0"><header><button id=refresh>Refresh ↻</button><small>UTAH &nbsp; / &nbsp; SNOWMOBILE FIELD REPORT</small><h1>SnowWatch * Utah</h1><div style="display:flex;flex-wrap:wrap;gap:0 12px;margin-bottom:3px"><b>FrankD</b><a style="color:#b9ecff" href="mailto:redrockengr@gmail.com">redrockengr@gmail.com</a></div><div id=statusline></div><div id=offlineState></div></header>
 <aside><label>Flag depths below <input id=limit type=number min=0 max=200 value=36> inches</label><div><b>On the mountain</b> · Each station measures snow at one spot. Depth and powder can vary with elevation, wind and tree cover. Rocks and stumps may still be hidden.</div></aside>
@@ -131,17 +150,21 @@ body:not([data-tab="0"]) #jump{display:none}
 <small>SOAPSTONE uses nearby Beaver Divide #330. Approximate locations · Drag to pan or select a station. NRCS reference colors show SWE relative to median.</small></article>
 <article><h2>Check avalanche danger before riding</h2><p id=hazard>Open today's Utah Avalanche Center forecast for your actual route. Check elevation, slope direction and the issue date. No danger rating is stored offline.</p><a href="https://utahavalanchecenter.org/">Find your forecast zone ↗</a><hr><a href="https://utahavalanchecenter.org/forecast/skyline">Skyline ↗</a><a href="https://utahavalanchecenter.org/forecast/uintas">Uintas ↗</a><a href="https://utahavalanchecenter.org/forecast/provo">Provo ↗</a><a href="https://utahavalanchecenter.org/forecast/ogden">Ogden ↗</a><a href="https://utahavalanchecenter.org/forecast/logan">Logan ↗</a></article></section>
 <article id=roads><div class="wxgrid">
-<div><h2>Which way are the clouds moving?</h2>
+<div><h2>Satellite · Cloud movement</h2>
 <div id=sky><video id=movie controls muted playsinline loop preload=none aria-label="Recent cloud movement over Utah"></video><img id=still hidden alt="Utah regional satellite image"></div>
 <div class=wxrow><button id=watch onclick="weatherView(true)">▶ Play cloud movement</button><button onclick="weatherView(false)">Latest photo</button></div>
 <div id=wxnote role=status></div>
 <small>NOAA · Salt Lake City region · Recent observations only. Check the time printed on the image. UTC is 7 hours ahead of Utah in winter.</small>
-</div><div><h2>Is it snowing where I ride?</h2>
-<p>Clouds alone can’t tell you. <a href="https://radar.weather.gov/station/kmtx/standard">Check precipitation on radar ↗</a> Mountain terrain can hide snowfall from radar.</p>
+</div><div><h2>Radar · Precipitation near Salt Lake City</h2>
+<div id="radarFrame"><img hidden id="radarImg" alt="National Weather Service KMTX precipitation radar over northern Utah"><span id="radarMsg">Loading radar…</span></div>
+<div class="wxrow"><button id="radarLoop" aria-pressed="true" onclick="showRadar(true)">Play radar</button><button id="radarLast" aria-pressed="false" onclick="showRadar(false)">Latest frame</button><a href="https://radar.weather.gov/station/kmtx/standard" target="_blank" rel="noopener">Full radar ↗</a></div>
+<div id="radarNote" role="status"></div>
+<small>NWS KMTX · Northern Utah. Mountains can hide snowfall. Check image times before comparing the two views.</small>
+</div></div><hr><div class="wxgrid"><div>
 <b>How much snow is coming?</b><div class=wxrow id=points></div>
 <p>Choose your area for the National Weather Service forecast. Look for “new snow accumulation” in each period.</p>
 <b>Can I get there?</b><p><a href="https://udottraffic.utah.gov/#:MyRoutes">Check road cameras and closures ↗</a></p>
-<hr><h2>Save the satellite view</h2>
+</div><div><h2>Save the satellite view</h2>
 <div class=wxrow><button onclick="saveSky('mp4')">Video · MP4</button><button onclick="saveSky('gif')">Animation · GIF</button><button onclick="saveSky('jpg')">Photo · JPG</button></div>
 <div id=savestatus role=status>Choose a file to download. If your browser blocks the download, use the direct link that appears here.</div>
 <p><a href="https://www.star.nesdis.noaa.gov/GOES/wfo_band.php?band=GEOCOLOR&amp;length=24&amp;wfo=slc">Open NOAA’s cloud animation ↗</a></p>
@@ -335,6 +358,7 @@ function schedule(){
  timer=setTimeout(()=>{if(!document.hidden&&navigator.onLine)return refresh()},delay)
 }
 async function refresh(){
+if(document.body?.dataset?.tab==='3')showRadar(radarPlaying)
 if(busy)return;
 clearTimeout(timer);lastCheck=Date.now()
 const start=Math.floor(Date.now()/H)*H;busy=true;$('refresh').disabled=true
@@ -362,6 +386,27 @@ schedule()}
 const skyFiles={mp4:'https://cdn.star.nesdis.noaa.gov/WFO/slc/GEOCOLOR/GOES18-SLC-GEOCOLOR-600x600.mp4',gif:'https://cdn.star.nesdis.noaa.gov/WFO/slc/GEOCOLOR/GOES18-SLC-GEOCOLOR-600x600.gif',jpg:'https://cdn.star.nesdis.noaa.gov/WFO/slc/GEOCOLOR/1200x1200.jpg'}
 const movie=$('movie'),still=$('still')
 $('points').innerHTML=seed.map(s=>'<a href="https://forecast.weather.gov/MapClick.php?lat='+s[3]+'&amp;lon='+s[4]+'">'+(s[1]===330?'SOAPSTONE (Beaver Divide)':s[0])+' ↗</a>').join('')
+let radarPlaying=true,radarSeq=0
+function showRadar(play){
+ radarPlaying=play
+ const seq=++radarSeq, img=$('radarImg'), msg=$('radarMsg'), note=$('radarNote')
+ $('radarLoop').setAttribute('aria-pressed',String(play))
+ $('radarLast').setAttribute('aria-pressed',String(!play))
+ img.hidden=true;msg.hidden=false;msg.textContent='Loading radar…';note.textContent=''
+ const fail=()=>{if(seq!==radarSeq)return;img.hidden=true;msg.hidden=false;msg.textContent=navigator.onLine?'Radar unavailable. Try Full radar.':'Radar needs an internet connection.'}
+ if(!navigator.onLine){fail();return}
+ const load=loop=>{
+  const frame=new Image()
+  frame.onload=()=>{
+   if(seq!==radarSeq)return
+   img.src=frame.src;img.hidden=false;msg.hidden=true
+   note.textContent=loop?'Recent radar loop · Check the timestamp on the map.':play?'Loop unavailable · Showing latest frame.':'Latest available radar frame'
+  }
+  frame.onerror=()=>{if(seq===radarSeq){if(loop)load(false);else fail()}}
+  frame.src='https://radar.weather.gov/ridge/standard/KMTX_'+(loop?'loop':'0')+'.gif?t='+Math.floor(Date.now()/60000)
+ }
+ load(play)
+}
 function weatherView(play){
  movie.hidden=!play;still.hidden=play
  $('wxnote').textContent=play?'Loading the latest cloud loop…':'Loading the latest satellite photo…'
@@ -374,7 +419,7 @@ movie.onplaying=()=>{$('wxnote').textContent='Use the video controls to pause, r
 movie.onerror=()=>{if(!movie.hidden){movie.hidden=true;still.hidden=false;still.src=skyFiles.gif}}
 still.onload=()=>{$('wxnote').textContent=still.src.endsWith('.gif')?'Showing the animated GIF because the video could not load.':'Latest available photo · Check the image timestamp.'}
 still.onerror=()=>{$('wxnote').textContent='Image unavailable. Open NOAA’s cloud animation using the link below.'}
-document.querySelectorAll('nav button').forEach((btn,i)=>btn.addEventListener('click',()=>{if(i===3)weatherView(true);else movie.pause()}))
+document.querySelectorAll('nav button').forEach((btn,i)=>btn.addEventListener('click',()=>{if(i===3){weatherView(true);showRadar(radarPlaying);if(window.innerWidth<=700)$('roads').scrollIntoView({block:'start'})}else movie.pause()}))
 let saveSeq=0
 async function saveSky(ext){
  const seq=++saveSeq,url=skyFiles[ext],out=$('savestatus')
@@ -399,7 +444,7 @@ function networkLabel(){
  $('offlineState').textContent=(navigator.onLine?'':'Offline · saved readings only · ')+(cached?'Offline ready':('serviceWorker' in navigator?'Preparing offline access…':'Offline app unavailable'))+(storageOK?'':' · Reading storage unavailable')+(navigator.onLine?' · Auto-refresh every 15 min':'')
 }
 function invalidate(){for(const o of data){o.live=false;delete o.f}}
-window.addEventListener('offline',()=>{clearTimeout(timer);invalidate();draw()})
+window.addEventListener('offline',()=>{if(document.body?.dataset?.tab==='3')showRadar(radarPlaying);clearTimeout(timer);invalidate();draw()})
 window.addEventListener('online',()=>{lastCheck=0;again=busy;schedule()})
 function age(){if(!data)return;let changed=false;for(const o of data){if(o.live&&Date.now()-o.t>=8*H){o.live=false;changed=true}if(o.f&&Date.now()-o.start>=H){delete o.f;changed=true}}if(changed)draw()}
 setInterval(age,60000)
