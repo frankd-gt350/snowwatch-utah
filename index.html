@@ -487,6 +487,25 @@ $('refresh').onclick=refresh;$('limit').oninput=()=>{draw()};refresh()
 #rider button[type=submit]{background:#006963;color:white}
 #rider p{font-size:14px}
 </style>
+<style>
+body.preview #cards article>:not(:first-child),body.preview #cards .net,body.preview #roads,body.preview #terrain{display:none!important}
+#access{background:#e6f4f6;border-left:4px solid #007674;padding:7px 12px;margin:6px 0}
+#access button,#rider button{float:none}
+#rider{width:min(94vw,540px);overflow:auto}
+#rider select{display:block;width:100%;font-size:16px;margin:4px 0 10px;padding:8px}
+#rider label{display:block;margin:6px 0}
+#rider summary{padding:10px 0;cursor:pointer;color:#095878;font-weight:bold}
+#rider table{width:100%;font-size:13px;border-collapse:collapse}
+#rider td,#rider th{padding:6px 2px;text-align:right;border-bottom:1px solid #d5e4eb}
+#rider .metric{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px}
+#rider .metric i{grid-column:1/-1;background:#148079;height:6px;border-radius:5px;margin-bottom:6px}
+#rider .trend{display:flex;align-items:flex-end;height:70px;border-bottom:1px solid #8499ad;gap:2px}
+#rider .trend i{flex:1;background:#195bac}
+#rider [role=status]{color:#9a360a}
+</style>
+<script src="membership-config.js"></script>
+<script defer src="supabase.js"></script>
+<script defer src="membership.js"></script>
 <button hidden id="join">Rider registration</button>
 <dialog id="rider" aria-labelledby="regTitle">
 <h2 id="regTitle">SnowWatch rider registration</h2>
@@ -530,7 +549,7 @@ window.addEventListener('appinstalled',()=>notify('accepted'))
 const retry=()=>{const kind=read('pending')||(standalone?'launch':'');if(kind)notify(kind)}
 window.addEventListener('online',retry)
 retry()
-if(read('choice')==='registered')return
+if(window.snowWatchConfig?.url || read('choice')==='registered')return
 join.hidden=false
 join.onclick=()=>dialog.showModal()
 el('regSkip').onclick=()=>dialog.close()
