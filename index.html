@@ -120,7 +120,9 @@ body:not([data-tab="0"]) #jump{display:none}
 #radarFrame{background:#10283c;border-radius:10px;overflow:hidden;display:grid;place-items:center}
 #radarFrame,#sky video,#sky img{height:clamp(240px,calc(100dvh - 414px),540px)}
 #radarFrame img{width:100%;height:100%;min-height:0;object-fit:contain}
-#radarFrame{grid-template-rows:100%}
+#radarFrame{grid-template-rows:100%;grid-template-columns:100%}
+#radarFrame iframe{width:100%;height:100%;border:0}
+#radarFrame [hidden]{display:none}
 #radarFrame span{color:white;padding:1em}
 #roads .wxrow button[aria-pressed=true]{background:#006963;color:white}
 #radarNote{font-size:12px;color:#38586b}
@@ -156,10 +158,10 @@ body:not([data-tab="0"]) #jump{display:none}
 <div id=wxnote role=status></div>
 <small>NOAA · Salt Lake City region · Recent observations only. Check the time printed on the image. UTC is 7 hours ahead of Utah in winter.</small>
 </div><div><h2>Radar · Precipitation near Salt Lake City</h2>
-<div id="radarFrame"><img hidden id="radarImg" alt="National Weather Service KMTX precipitation radar over northern Utah"><span id="radarMsg">Loading radar…</span></div>
-<div class="wxrow"><button id="radarLoop" aria-pressed="true" onclick="showRadar(true)">Play radar</button><button id="radarLast" aria-pressed="false" onclick="showRadar(false)">Latest frame</button><a href="https://radar.weather.gov/station/kmtx/standard" target="_blank" rel="noopener">Full radar ↗</a></div>
+<div id="radarFrame"><img hidden id="radarImg" alt="National Weather Service KMTX precipitation radar over northern Utah"><iframe hidden id="radarAlt" title="Windy interactive Utah precipitation radar" allowfullscreen></iframe><span id="radarMsg">Loading radar…</span></div>
+<div class="wxrow"><button id="radarLoop" aria-pressed="true" onclick="showRadar(true)">Play radar</button><button id="radarLast" aria-pressed="false" onclick="showRadar(false)">Latest frame</button><button id="backupRadar" aria-pressed="false" onclick="showRadar(null)">Backup radar</button><a href="https://radar.weather.gov/station/kmtx/standard" target="_blank" rel="noopener">Full radar ↗</a></div>
 <div id="radarNote" role="status"></div>
-<small>NWS KMTX · Northern Utah. Mountains can hide snowfall. Check image times before comparing the two views.</small>
+<small>Primary radar · NWS KMTX, northern Utah. Mountains can hide snowfall. Check image times before comparing the two views.</small>
 </div></div><hr><div class="wxgrid"><div>
 <b>How much snow is coming?</b><div class=wxrow id=points></div>
 <p>Choose your area for the National Weather Service forecast. Look for “new snow accumulation” in each period.</p>
@@ -389,21 +391,45 @@ $('points').innerHTML=seed.map(s=>'<a href="https://forecast.weather.gov/MapClic
 let radarPlaying=true,radarSeq=0
 function showRadar(play){
  radarPlaying=play
- const seq=++radarSeq, img=$('radarImg'), msg=$('radarMsg'), note=$('radarNote')
- $('radarLoop').setAttribute('aria-pressed',String(play))
- $('radarLast').setAttribute('aria-pressed',String(!play))
- img.hidden=true;msg.hidden=false;msg.textContent='Loading radar…';note.textContent=''
- const fail=()=>{if(seq!==radarSeq)return;img.hidden=true;msg.hidden=false;msg.textContent=navigator.onLine?'Radar unavailable. Try Full radar.':'Radar needs an internet connection.'}
- if(!navigator.onLine){fail();return}
- const load=loop=>{
+ const seq=++radarSeq,img=$('radarImg'),msg=$('radarMsg'),note=$('radarNote'),alt=$('radarAlt')
+ function state(mode){
+  for(const [key,value] of [['radarLoop',true],['radarLast',false],['backupRadar',null]])
+   $(key).setAttribute('aria-pressed',String(value===mode))
+ }
+ function backup(){
+  if(seq!==radarSeq)return
+  img.hidden=true;msg.hidden=true;alt.hidden=false;state(null)
+  note.textContent=(play===null?'':'KMTX unavailable · ')+'Windy radar · Use the map controls to play or zoom.'
+  if(!alt.hasAttribute('src'))alt.src='https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=in&metricTemp=°F&metricWind=mph&zoom=7&overlay=radar&product=radar&level=surface&lat=40.76&lon=-111.89'
+ }
+ if(!navigator.onLine){
+  img.hidden=alt.hidden=true;alt.removeAttribute('src');msg.hidden=false
+  msg.textContent='Radar needs an internet connection.';note.textContent='';return
+ }
+ if(play===null){backup();return}
+ state(play)
+ alt.hidden=true;alt.removeAttribute('src')
+ msg.hidden=!img.hidden;msg.textContent='Loading radar…'
+ note.textContent=img.hidden?'':'Updating radar · Check the image time.'
+ function load(loop){
   const frame=new Image()
-  frame.onload=()=>{
+  frame.referrerPolicy='no-referrer'
+  const timer=setTimeout(failed,6500)
+  function stop(){clearTimeout(timer);frame.onload=frame.onerror=null}
+  function failed(){
+   stop()
    if(seq!==radarSeq)return
-   img.src=frame.src;img.hidden=false;msg.hidden=true
+   if(loop)load(false);else backup()
+  }
+  frame.onload=()=>{
+   stop()
+   if(seq!==radarSeq)return
+   frame.id='radarImg';frame.alt=img.alt
+   img.replaceWith(frame);msg.hidden=true;state(loop)
    note.textContent=loop?'Recent radar loop · Check the timestamp on the map.':play?'Loop unavailable · Showing latest frame.':'Latest available radar frame'
   }
-  frame.onerror=()=>{if(seq===radarSeq){if(loop)load(false);else fail()}}
-  frame.src='https://radar.weather.gov/ridge/standard/KMTX_'+(loop?'loop':'0')+'.gif?t='+Math.floor(Date.now()/60000)
+  frame.onerror=failed
+  frame.src='https://radar.weather.gov/ridge/standard/KMTX_'+(loop?'loop':'0')+'.gif'
  }
  load(play)
 }
