@@ -137,7 +137,42 @@ body:not([data-tab="0"]) #jump{display:none}
 #roads .wxgrid>div:first-child small{display:none}
 }
 </style>
-<body data-tab="0"><header><button id=refresh>Refresh ↻</button><small>UTAH &nbsp; / &nbsp; SNOWMOBILE FIELD REPORT</small><h1>SnowWatch * Utah</h1><div style="display:flex;flex-wrap:wrap;gap:0 12px;margin-bottom:3px"><b>FrankD</b><a style="color:#b9ecff" href="mailto:redrockengr@gmail.com">redrockengr@gmail.com</a></div><div id=statusline></div><div id=offlineState></div></header>
+<style>
+.sw-top{display:flex;align-items:center;gap:clamp(10px,2vw,24px)}
+.sw-top h1{margin:0 auto 0 0;white-space:nowrap}
+.sw-top button{margin:0;float:none}
+#sw-contact{background:#ffffff12;color:#e1fffa;border-color:#96ded6}
+.sw-contacts{display:none}
+.sw-person{display:flex;flex-direction:column;align-items:flex-start;font-size:13px;line-height:1.55}
+.sw-person b{font-size:16px}
+.sw-person strong{font-size:13px;letter-spacing:normal;color:#ffdc9c}
+.sw-person a{margin:0;text-underline-offset:3px}
+#sw-team{background:#143452;color:white;border:none;border-radius:15px;width:min(94vw,410px);padding:18px}
+#sw-team::backdrop{background:#091c35aa}
+#sw-team form{float:right}
+#sw-team h2{font-size:17px;line-height:44px;margin:0}
+#sw-team .sw-person{padding-top:12px;margin-top:10px;border-top:1px solid #ffffff44;font-size:14px}
+#sw-team a{color:#c4f7f0;padding:10px 0;overflow-wrap:anywhere}
+@media(max-width:360px){.sw-top h1{font-size:15px}.sw-top{gap:7px}.sw-top button{padding:4px}}
+@media(min-width:1150px){
+ header{position:relative;padding:12px 14px}
+ #sw-contact{display:none}
+ header #refresh{position:absolute;right:14px;top:12px}
+ .sw-top{min-height:32px}
+ .sw-contacts{position:absolute;display:flex;gap:20px;top:15px;right:130px}
+ .sw-contacts .sw-person{border-left:1px solid #ffffff47;padding-left:16px;font-size:12px;color:#e3f2fa}
+ .sw-contacts b{color:white}
+ .sw-contacts a{font-size:13px}
+ .sw-contacts .sw-person:last-child a{margin-top:auto}
+ #statusline{max-width:calc(100% - 715px);font-size:12px}
+ #offlineState{max-width:calc(100% - 715px)}
+}
+</style><body data-tab="0"><header><div class="sw-top"><h1>SnowWatch * Utah</h1><button id="sw-contact" onclick="document.getElementById('sw-team').showModal()">Contacts</button><button id=refresh>Refresh ↻</button></div>
+<div class="sw-contacts"><div class="sw-person"><b>Curtis Otterson</b><span>Mountain Rider / People Person / Technical Contributor</span><strong>Contact for Comments/Features</strong><a href="mailto:CurtisOtterson@gmail.com">CurtisOtterson@gmail.com</a></div>
+<div class="sw-person"><b>FrankD</b><span>Mountain Rider / Idea Guru / Technologist</span><a href="mailto:redrockengr@gmail.com">redrockengr@gmail.com</a></div></div>
+<div id=statusline></div><div id=offlineState></div></header>
+<dialog id="sw-team" aria-labelledby="sw-team-title"><form method="dialog"><button>Close</button></form><h2 id="sw-team-title">SnowWatch contacts</h2><div class="sw-person"><b>Curtis Otterson</b><span>Mountain Rider / People Person / Technical Contributor</span><strong>Contact for Comments/Features</strong><a href="mailto:CurtisOtterson@gmail.com">CurtisOtterson@gmail.com</a></div>
+<div class="sw-person"><b>FrankD</b><span>Mountain Rider / Idea Guru / Technologist</span><a href="mailto:redrockengr@gmail.com">redrockengr@gmail.com</a></div></dialog>
 <aside><label>Flag depths below <input id=limit type=number min=0 max=200 value=36> inches</label><div><b>On the mountain</b> · Each station measures snow at one spot. Depth and powder can vary with elevation, wind and tree cover. Rocks and stumps may still be hidden.</div></aside>
 <nav id=tabs><button class=on>Depths</button><button>Map</button><button>Avalanche</button><button>Weather</button></nav><div id="jump"><label>Jump to area <select id="jumpArea"></select></label></div><section id=cards></section>
 <section id=panels style="grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr))">
