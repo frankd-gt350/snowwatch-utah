@@ -44,7 +44,7 @@
  const rpc=(name,args)=>result(client.rpc(name,args))
  const rules=`<details><summary>Terms &amp; privacy</summary>
  <p>Free personal use. Snow measurements and estimates can differ from conditions on your route. Check the current avalanche bulletin before riding.</p>
- <p>FrankD uses your details to manage your account and understand Utah riding interests. Supabase stores accounts and usage. Google Sheets logs an installation ID and time. We count visits, device categories and area selections. Sponsors receive aggregate statistics only. Promotional email and texts require separate permission. Change your choices or delete your account in your profile. For older registration records or questions contact <a href="mailto:redrockengr@gmail.com">redrockengr@gmail.com</a>.</p></details>`
+ <p>FrankD uses your details to manage your account and understand Utah riding interests. Supabase stores accounts and usage. Google Sheets logs an installation ID and time. We count sharing activity, referral visits, device categories and area selections. Sponsors receive aggregate statistics only. Promotional email and texts require separate permission. Change your choices or delete your account in your profile. For older registration records or questions contact <a href="mailto:redrockengr@gmail.com">redrockengr@gmail.com</a>.</p></details>`
  function signIn(){
    open('Free rider access',`<p>New or returning rider? Use your original email to bring over an existing registration.</p>
    <form id="emailForm"><label>Email<input type="email" name="email" autocomplete="email" required maxlength="150"></label>
@@ -109,6 +109,7 @@
        dialog.querySelector('[role=status]').textContent='Enter both names and a cell number with 10 to 15 digits.';return false
      }
      const response=await rpc('rider_account',{action:'save',p})
+     if(!account.profile)window.swGrowth?.joined()
      account.profile=response.profile
      unlock()
    })
@@ -126,6 +127,7 @@
  }
  async function report(){
    const r=await rpc('owner_report')
+   const growth=window.swGrowth?await rpc('growth_report').then(window.swGrowth.report).catch(()=>'<p>Sharing stats unavailable</p>'):''
    function bars(data){
      const rows=Object.entries(data||{}).sort((a,b)=>b[1]-a[1])
      return rows.map(([key,n])=>'<div class="metric"><span>'+(areaNames[key]||key)+'</span><b>'+n+'</b><i style="width:'+100*n/rows[0][1]+'%"></i></div>').join('')||'<p>No activity yet.</p>'
@@ -137,7 +139,7 @@
    open('Owner dashboard',`<p>Through ${r.through} · Utah time</p><h3>${r.members} verified riders · ${r.installs} estimated installs</h3>
    <table><thead><tr><th>Days</th><th>Installs</th><th>New</th><th>Active</th><th>Sessions</th></tr></thead><tbody>
    ${r.windows.map(w=>'<tr>'+[w.days,w.installs,w.new,w.active,w.sessions].map(n=>'<td>'+n+'</td>').join('')+'</tr>').join('')}</tbody></table>
-   <h3>New riders · 30 days</h3>${chart(1)}<h3>Install signals · 30 days</h3>${chart(2)}
+   ${growth}<h3>New riders · 30 days</h3>${chart(1)}<h3>Install signals · 30 days</h3>${chart(2)}
    <h3>Riders by area selected · 30 days</h3>${bars(r.areas)}
    <h3>Riders by device · 30 days</h3>${bars(r.devices)}
    <p>Each rider can select multiple areas or devices. Installs count distinct installation IDs, including first detected launches. Reinstalls may count again.</p><button id="backAccount">My profile</button>`)
@@ -201,6 +203,7 @@
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)visit()})
  window.addEventListener('online',()=>{if(member)visit();else if(userId)client.auth.getSession().then(({data})=>load(data.session))})
  client=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}})
+ window.swGrowth?.connect(rpc)
  client.auth.onAuthStateChange((event,s)=>{
    if(event==='INITIAL_SESSION'||event==='SIGNED_OUT'||s?.user.id!==userId||(!account&&event==='SIGNED_IN'))setTimeout(()=>load(s),0)
  })

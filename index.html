@@ -1,4 +1,13 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><base target="_blank"><title>SnowWatch Utah Riders</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SnowWatch Utah">
+<meta property="og:title" content="SnowWatch Utah | Snow reports for 11 riding areas">
+<meta property="og:description" content="Compare Utah snow depths, check 72-hour snowfall forecasts and watch the radar before you load the sleds.">
+<meta property="og:image" content="https://snowwatch.aiagentsforu.com/snowwatch-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SnowWatch Utah — a mountain rider carving through powder">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./peak-180.png"><link rel="icon" href="./peak-192.png">
 <meta name="theme-color" content="#113048"><meta name="apple-mobile-web-app-title" content="SnowWatch"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
@@ -167,7 +176,37 @@ body:not([data-tab="0"]) #jump{display:none}
  #statusline{max-width:calc(100% - 715px);font-size:12px}
  #offlineState{max-width:calc(100% - 715px)}
 }
-</style><body data-tab="0"><header><div class="sw-top"><h1>SnowWatch * Utah</h1><button id="sw-contact" onclick="document.getElementById('sw-team').showModal()">Contacts</button><button id=refresh>Refresh ↻</button></div>
+
+#shareApp,#sharePanel .primary{background:#87efc3;color:#083e37;border:1px solid #bdffdb;font-weight:750}
+#shareApp{display:flex;align-items:center;justify-content:center;gap:5px}
+#shareApp svg{width:16px;height:16px}
+#shareApp:hover{background:#b8ffdd}
+#sharePanel{width:min(94vw,445px);max-height:90dvh;overflow:auto;border:0;border-radius:18px;padding:20px;color:#12314b}
+#sharePanel::backdrop{background:#071c35b8}
+#sharePanel form{float:right}
+#sharePanel h2{font-size:19px;line-height:1.3;padding:9px 0}
+#sharePanel button,#sharePanel a{float:none;min-height:44px;margin:0;border-radius:9px;font-weight:650;display:flex;align-items:center;justify-content:center}
+#sharePanel a{background:#e9f2fb;text-decoration:none}
+#sharePanel #shareFB{background:#174da6;color:white}
+#sharePanel button[hidden]{display:none}
+#sharePanel .options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#sharePanel .primary{grid-column:1/-1}
+#shareText{white-space:pre-line;background:#eff6fa;border-radius:10px;padding:12px;font-size:14px}
+#shareURL{width:100%;padding:9px;margin:0 0 10px}
+#rider .sharing{overflow-x:auto}#rider .sharing th:first-child{text-align:left;overflow-wrap:anywhere}#rider .sharing table{font-size:12px}
+#shareResult{color:#006956;font-weight:700}
+#cards [data-share]{float:none;grid-column:1/-1;width:100%;margin:6px 0 0;min-height:40px;color:var(--accent);background:var(--wash);border:1px solid currentColor;font-weight:650}
+body.preview #cards article>button[data-share]{display:block!important}
+@media(min-width:1150px){
+ #shareApp{position:absolute;right:14px;top:66px;width:105px;line-height:1.2;font-size:12px}
+ #shareApp span{display:block}
+ header #refresh{width:105px}
+ .sw-contacts{right:144px}
+}
+@media(max-width:600px){#shareApp span{display:none}}
+@media(max-width:450px){.sw-top{gap:5px}.sw-top button{padding:4px;font-size:12px}#shareApp svg{display:none}.sw-top h1{font-size:15px}}
+@media(max-width:355px){.sw-top h1{font-size:13px}.sw-top button{font-size:11px;padding:3px}.sw-top{gap:3px}}
+</style><body data-tab="0"><header><div class="sw-top"><h1>SnowWatch * Utah</h1><button id="sw-contact" onclick="document.getElementById('sw-team').showModal()">Contacts</button><button id="shareApp" aria-label="Share SnowWatch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><path d="M8 11L16 6M8 13L16 18"/></svg><div>Share<span> SnowWatch</span></div></button><button id=refresh>Refresh ↻</button></div>
 <div class="sw-contacts"><div class="sw-person"><b>Curtis Otterson</b><span>Mountain Rider / People Person / Technical Contributor</span><strong>Contact for Comments/Features</strong><a href="mailto:CurtisOtterson@gmail.com">CurtisOtterson@gmail.com</a></div>
 <div class="sw-person"><b>FrankD</b><span>Mountain Rider / Idea Guru / Technologist</span><a href="mailto:redrockengr@gmail.com">redrockengr@gmail.com</a></div></div>
 <div id=statusline></div><div id=offlineState></div></header>
@@ -382,7 +421,7 @@ a.push(v);rows+='<tr><td>+'+24*j+'h</td><td>'+fmt(v)+'</td><td>'+fmt(r)+'</td><t
 let outlook=!navigator.onLine?'Offline · forecast unavailable':busy&&!f?'Checking snowfall…':!f?'Snow forecast unavailable':fmt(f[0].snow)+'″ new in 24h · '+fmt(f.reduce((a,b)=>a+b.snow,0))+'″ total in 72h'
 let graph=live&&a.every(Number.isFinite)
 let top=Math.max(24,...a)+4,pts=a.map((v,k)=>[25+k*84,110-v/top*90])
-return '<article tabindex="-1" id="station-'+id+'"><div><small>#'+id+' &nbsp; / &nbsp; '+ft.toLocaleString('en-US')+' ft'+(id===330?'<span class="proxy">Nearby station · Beaver Divide</span>':s[5]?'<span class="proxy">SNOTEL · '+s[5]+'</span>':'')+'</small><h2>'+n+'</h2><b>'+ (t?(live?'Recent':'Saved')+' · '+stamp(t)+' MST':'No saved observation')+'</b><div><strong>'+fmt(d)+'″</strong> depth <em>'+(!live?'':d<+$('limit').value?'⚑ Below filter':'Meets filter')+'</em></div><i style="background:'+(live?color(d):'#a1adb5')+'"></i><span class=net>24h net '+fmt(c)+'″ &nbsp; · &nbsp; SWE '+fmt(w)+'″</span><hr></div><div><b>'+outlook+'</b></div>'+rider(data[i])+'<details '+(window.innerWidth>760||expanded.has(id)?'open':'')+' data-id="'+id+'"><summary>72-hour breakdown & links</summary><div>'+(graph?'<svg viewBox="0 0 302 135"><path d="M25 110 H277" stroke="#c5d5df"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="#0079a5" stroke-width="3" stroke-dasharray="6 3"/>'+pts.map(([x,y],k)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#006689"/><text text-anchor="middle" x="'+x+'" y="'+(y-9)+'">'+fmt(a[k])+'″</text><text text-anchor="middle" x="'+x+'" y="130">'+stamp((k?data[i].start:t)+k*24*H).slice(5,10)+'</text>').join('')+'</svg>':'<p>'+(f?'Total depth unavailable':'See the local forecast below.')+'</p>')+'<table><tr><th>End</th><th>Depth″</th><th>New″</th><th>Cold″</th></tr>'+rows+'</table><small>New snow per day · Cold is the portion at 25°F or below · — unavailable</small></div><div><a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum='+id+'">NRCS</a><a href="https://forecast.weather.gov/MapClick.php?lat='+lat+'&lon='+lon+'">Local forecast ↗</a><a href="https://www.google.com/maps/search/?api=1&query='+lat+','+lon+'">Terrain ↗</a></div></details></article>'}).join('')
+return '<article tabindex="-1" id="station-'+id+'"><div><small>#'+id+' &nbsp; / &nbsp; '+ft.toLocaleString('en-US')+' ft'+(id===330?'<span class="proxy">Nearby station · Beaver Divide</span>':s[5]?'<span class="proxy">SNOTEL · '+s[5]+'</span>':'')+'</small><h2>'+n+'</h2><b>'+ (t?(live?'Recent':'Saved')+' · '+stamp(t)+' MST':'No saved observation')+'</b><div><strong>'+fmt(d)+'″</strong> depth <em>'+(!live?'':d<+$('limit').value?'⚑ Below filter':'Meets filter')+'</em></div><i style="background:'+(live?color(d):'#a1adb5')+'"></i><span class=net>24h net '+fmt(c)+'″ &nbsp; · &nbsp; SWE '+fmt(w)+'″</span><hr></div><div><b>'+outlook+'</b></div>'+rider(data[i])+'<details '+(window.innerWidth>760||expanded.has(id)?'open':'')+' data-id="'+id+'"><summary>72-hour breakdown & links</summary><div>'+(graph?'<svg viewBox="0 0 302 135"><path d="M25 110 H277" stroke="#c5d5df"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="#0079a5" stroke-width="3" stroke-dasharray="6 3"/>'+pts.map(([x,y],k)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#006689"/><text text-anchor="middle" x="'+x+'" y="'+(y-9)+'">'+fmt(a[k])+'″</text><text text-anchor="middle" x="'+x+'" y="130">'+stamp((k?data[i].start:t)+k*24*H).slice(5,10)+'</text>').join('')+'</svg>':'<p>'+(f?'Total depth unavailable':'See the local forecast below.')+'</p>')+'<table><tr><th>End</th><th>Depth″</th><th>New″</th><th>Cold″</th></tr>'+rows+'</table><small>New snow per day · Cold is the portion at 25°F or below · — unavailable</small></div><div><a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum='+id+'">NRCS</a><a href="https://forecast.weather.gov/MapClick.php?lat='+lat+'&lon='+lon+'">Local forecast ↗</a><a href="https://www.google.com/maps/search/?api=1&query='+lat+','+lon+'">Terrain ↗</a></div></details><button data-share="'+id+'" aria-label="Share this riding area: '+n+'">Share this riding area</button></article>'}).join('')
 renderTerrain()
 }
 async function get(url){let r=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();return r.json()}
@@ -540,6 +579,17 @@ body.preview #cards article>:not(:first-child),body.preview #cards .net,body.pre
 </style>
 <script src="membership-config.js"></script>
 <script defer src="supabase.js"></script>
+<dialog id="sharePanel" aria-labelledby="shareTitle">
+<form method="dialog" target="_self"><button>Close</button></form>
+<h2 id="shareTitle">Share SnowWatch</h2>
+<p id="shareText"></p><input id="shareURL" aria-label="Share link" readonly>
+<div class="options"><button class="primary" id="shareNative">Share via phone or apps</button>
+<a id="shareFB" target="_blank" rel="noopener noreferrer">Facebook</a><a id="shareMail" target="_self">Email</a>
+<button id="copyURL">Copy link</button><button id="copyReport">Copy report + link</button></div>
+<div id="shareResult" role="status"></div>
+<p>For a Facebook group, copy the link or report and paste it into a group post.</p>
+<small>Anonymous link IDs help us count visits, new accounts and estimated installs.</small></dialog>
+<script defer src="growth.js"></script>
 <script defer src="membership.js"></script>
 <button hidden id="join">Rider registration</button>
 <dialog id="rider" aria-labelledby="regTitle">
