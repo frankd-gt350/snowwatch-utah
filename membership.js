@@ -8,7 +8,130 @@
  banner.innerHTML='<button>Free rider sign-in</button> Unlock forecasts, map and weather. Depths and avalanche links stay open.'
  $('tabs').after(banner)
  let member=false,account=null,client,pendingTab,epoch=0,userId
+ const panel=document.createElement('dialog')
+ panel.id='fieldPanel'
+ panel.setAttribute('aria-labelledby','fieldTitle')
+ document.body.append(panel)
+ let generation=0
+ function clearNotes(){generation++;panel.replaceChildren()}
+ panel.addEventListener('close',()=>{if(!panel.open)clearNotes()})
+ async function jpeg(file){
+   if(!file.type.startsWith('image/')||file.size>20000000)throw Error()
+   const im=await createImageBitmap(file)
+   try{
+     const canvas=document.createElement('canvas')
+     for(const width of [1280,960,640]){
+       const k=Math.min(1,width/Math.max(im.width,im.height))
+       canvas.width=Math.max(1,Math.round(im.width*k))
+       canvas.height=Math.max(1,Math.round(im.height*k))
+       canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height)
+       const data=canvas.toDataURL('image/jpeg',.76).split(',')[1]
+       if(data.length<=300000)return data
+     }
+     throw Error()
+   }finally{im.close()}
+ }
+ $('cards').addEventListener('click',e=>{
+   const btn=e.target.closest('[data-notes]')
+   if(!btn)return
+   if(!member)return join.click()
+   const site=Number(btn.dataset.notes)
+   if(!areaNames[site])return
+   const token=++generation
+   const current=()=>token===generation&&panel.open&&member
+   const request=(act,args={})=>rpc('area_notes',{site,act,...args})
+   panel.innerHTML=`<button type="button" style="float:right">Close</button><h2 id="fieldTitle"></h2>
+   <p>Only registered riders can see these reports. Post only for <b></b>. Your name stays hidden.</p>
+   <form><label>What did you ride today?<textarea rows="3" maxlength="700" placeholder="Snow depth, elevation, date and conditions"></textarea></label>
+   <label>Up to 3 photos • 20 MB each<input type="file" multiple accept="image/*"></label>
+   <div class="shots"></div><small>Share only photos you have permission to post. Avoid personal details and precise locations.</small>
+   <button type="submit"></button></form><div role="status"></div>
+   <h3>Latest rider reports</h3><small>Unverified observations • Check the avalanche forecast before riding.</small>
+   <section></section>`
+   const q=s=>panel.querySelector(s),form=q('form'),file=q('input'),send=q('[type=submit]'),status=q('[role=status]'),list=q('section'),preview=q('.shots'),body=q('textarea')
+   q('button').onclick=()=>panel.close()
+   q('h2').textContent=q('b').textContent=areaNames[site]
+   send.textContent='Post to '+areaNames[site]
+   panel.showModal()
+   let pics=[],batch=0,revision=0
+   function show(box,images){
+     box.replaceChildren()
+     for(const data of images){
+       const img=document.createElement('img')
+       img.src='data:image/jpeg;base64,'+data
+       img.alt=areaNames[site]+' rider photo'
+       const zoom=document.createElement('button')
+       zoom.type='button'
+       zoom.onclick=()=>zoom.classList.toggle('wide')
+       zoom.append(img);box.append(zoom)
+     }
+   }
+   file.onchange=async()=>{
+     const files=Array.from(file.files),n=++batch
+     pics=[];preview.replaceChildren();send.disabled=true
+     status.textContent='Preparing photos…'
+     try{
+       if(files.length>3)throw Error()
+       const ready=[]
+       for(const f of files)ready.push(await jpeg(f))
+       if(!current()||batch!==n)return
+       pics=ready;show(preview,pics);status.textContent=''
+     }catch{
+       if(batch===n){file.value='';status.textContent='Choose up to three supported photos under 20 MB each. Try JPEG or PNG.'}
+     }finally{if(batch===n)send.disabled=false}
+   }
+   async function refresh(){
+     const seq=++revision
+     list.textContent='Loading reports…'
+     try{
+       const items=await request('list')
+       if(!current()||seq!==revision)return
+       list.textContent=items.length?'':'No reports yet for '+areaNames[site]+'.'
+       for(const r of items){
+         if(r.area!==site)continue
+         const post=document.createElement('article')
+         const add=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;post.append(el);return el}
+         add('b',(r.mine?'You':'Rider')+' • '+new Date(r.posted).toLocaleString('en-US',{timeZone:'America/Denver',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+' MT')
+         if(r.body)add('p',r.body)
+         if(r.total){
+           const load=add('button','View photos ('+r.total+')'),box=add('div','')
+           box.className='shots'
+           load.onclick=async()=>{
+             load.disabled=true
+             try{const photos=await request('photos',{note:r.id});if(current()){show(box,photos);load.remove()}}
+             catch{load.disabled=false;load.textContent='Retry photos'}
+           }
+         }
+         if(r.mine||r.admin)add('button','Delete').onclick=async()=>{
+           if(!confirm('Delete this report and its photos from '+areaNames[site]+'?'))return
+           try{await request('remove',{note:r.id});if(current())refresh()}catch{if(current())alert('Unable to delete. Please retry.')}
+         }
+         list.append(post)
+       }
+     }catch{if(current()&&seq===revision)list.textContent='Reports unavailable. Reconnect and reopen this area.'}
+   }
+   form.onsubmit=async event=>{
+     event.preventDefault()
+     if(send.disabled||!current())return
+     const msg=body.value.trim()
+     if(!msg&&!pics.length){status.textContent='Add a comment or photo first.';return}
+     send.disabled=file.disabled=body.disabled=true
+     status.textContent='Posting…'
+     try{
+       await request('add',{msg,pics})
+       if(!current())return
+       form.reset();pics=[];preview.replaceChildren()
+       status.textContent='Posted to '+areaNames[site]+'.'
+       refresh()
+     }catch(err){status.textContent=err.message==='Daily limit'?'Daily limit of 10 posts reached.':'Could not confirm the post. Check your connection and reports before retrying.'}
+     finally{send.disabled=file.disabled=body.disabled=false}
+   }
+   refresh()
+ })
+
+
  function access(value){
+   if(!value&&panel.open){clearNotes();panel.close()}
    member=value
    document.body.classList.toggle('preview',!value)
    banner.hidden=value

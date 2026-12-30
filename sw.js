@@ -1,4 +1,4 @@
-const key='snowwatch-shell-3a-1'
+const key='snowwatch-shell-3b-1'
 const files=['./index.html','./manifest.webmanifest','./peak-180.png','./peak-192.png','./peak-512.png','./membership-config.js','./supabase.js','./membership.js','./growth.js']
 const urls=files.map(f=>new URL(f,self.registration.scope).href)
 self.addEventListener('install',event=>event.waitUntil((async()=>{

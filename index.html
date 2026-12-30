@@ -195,6 +195,21 @@ body:not([data-tab="0"]) #jump{display:none}
 #shareURL{width:100%;padding:9px;margin:0 0 10px}
 #rider .sharing{overflow-x:auto}#rider .sharing th:first-child{text-align:left;overflow-wrap:anywhere}#rider .sharing table{font-size:12px}
 #shareResult{color:#006956;font-weight:700}
+
+#cards [data-notes]{display:block;width:100%;grid-column:1/-1;min-height:44px;background:var(--accent);color:white;font-weight:700;margin-top:6px;float:none}
+body.preview #cards article>button[data-notes]{display:block!important}
+#fieldPanel{width:min(94vw,550px);max-height:90dvh;overflow:auto;border:none;border-radius:16px;color:#16314b;padding:18px;box-sizing:border-box}
+#fieldPanel::backdrop{background:#061930aa}
+#fieldPanel section{display:block}
+#fieldPanel article{margin-top:10px;overflow-wrap:anywhere}
+#fieldPanel p{white-space:pre-wrap}
+#fieldPanel button{min-height:42px;margin:4px 5px 4px 0}
+#fieldPanel textarea,#fieldPanel input{display:block;width:100%;box-sizing:border-box;font:16px system-ui;margin:6px 0 10px;padding:8px}
+#fieldPanel [type=submit]{width:100%;background:#08695f;color:white;font-weight:700}
+#fieldPanel [role=status]{font-weight:600;color:#075873}
+#fieldPanel .shots button{padding:0;width:29%;vertical-align:middle}
+#fieldPanel .shots button.wide{width:100%}
+#fieldPanel img{display:block;width:100%;height:auto}
 #cards [data-share]{float:none;grid-column:1/-1;width:100%;margin:6px 0 0;min-height:40px;color:var(--accent);background:var(--wash);border:1px solid currentColor;font-weight:650}
 body.preview #cards article>button[data-share]{display:block!important}
 @media(min-width:1150px){
@@ -421,7 +436,8 @@ a.push(v);rows+='<tr><td>+'+24*j+'h</td><td>'+fmt(v)+'</td><td>'+fmt(r)+'</td><t
 let outlook=!navigator.onLine?'Offline · forecast unavailable':busy&&!f?'Checking snowfall…':!f?'Snow forecast unavailable':fmt(f[0].snow)+'″ new in 24h · '+fmt(f.reduce((a,b)=>a+b.snow,0))+'″ total in 72h'
 let graph=live&&a.every(Number.isFinite)
 let top=Math.max(24,...a)+4,pts=a.map((v,k)=>[25+k*84,110-v/top*90])
-return '<article tabindex="-1" id="station-'+id+'"><div><small>#'+id+' &nbsp; / &nbsp; '+ft.toLocaleString('en-US')+' ft'+(id===330?'<span class="proxy">Nearby station · Beaver Divide</span>':s[5]?'<span class="proxy">SNOTEL · '+s[5]+'</span>':'')+'</small><h2>'+n+'</h2><b>'+ (t?(live?'Recent':'Saved')+' · '+stamp(t)+' MST':'No saved observation')+'</b><div><strong>'+fmt(d)+'″</strong> depth <em>'+(!live?'':d<+$('limit').value?'⚑ Below filter':'Meets filter')+'</em></div><i style="background:'+(live?color(d):'#a1adb5')+'"></i><span class=net>24h net '+fmt(c)+'″ &nbsp; · &nbsp; SWE '+fmt(w)+'″</span><hr></div><div><b>'+outlook+'</b></div>'+rider(data[i])+'<details '+(window.innerWidth>760||expanded.has(id)?'open':'')+' data-id="'+id+'"><summary>72-hour breakdown & links</summary><div>'+(graph?'<svg viewBox="0 0 302 135"><path d="M25 110 H277" stroke="#c5d5df"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="#0079a5" stroke-width="3" stroke-dasharray="6 3"/>'+pts.map(([x,y],k)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#006689"/><text text-anchor="middle" x="'+x+'" y="'+(y-9)+'">'+fmt(a[k])+'″</text><text text-anchor="middle" x="'+x+'" y="130">'+stamp((k?data[i].start:t)+k*24*H).slice(5,10)+'</text>').join('')+'</svg>':'<p>'+(f?'Total depth unavailable':'See the local forecast below.')+'</p>')+'<table><tr><th>End</th><th>Depth″</th><th>New″</th><th>Cold″</th></tr>'+rows+'</table><small>New snow per day · Cold is the portion at 25°F or below · — unavailable</small></div><div><a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum='+id+'">NRCS</a><a href="https://forecast.weather.gov/MapClick.php?lat='+lat+'&lon='+lon+'">Local forecast ↗</a><a href="https://www.google.com/maps/search/?api=1&query='+lat+','+lon+'">Terrain ↗</a></div></details><button data-share="'+id+'" aria-label="Share this riding area: '+n+'">Share this riding area</button></article>'}).join('')
+return '<article tabindex="-1" id="station-'+id+'"><div><small>#'+id+' &nbsp; / &nbsp; '+ft.toLocaleString('en-US')+' ft'+(id===330?'<span class="proxy">Nearby station · Beaver Divide</span>':s[5]?'<span class="proxy">SNOTEL · '+s[5]+'</span>':'')+'</small><h2>'+n+'</h2><b>'+ (t?(live?'Recent':'Saved')+' · '+stamp(t)+' MST':'No saved observation')+'</b><div><strong>'+fmt(d)+'″</strong> depth <em>'+(!live?'':d<+$('limit').value?'⚑ Below filter':'Meets filter')+'</em></div><i style="background:'+(live?color(d):'#a1adb5')+'"></i><span class=net>24h net '+fmt(c)+'″ &nbsp; · &nbsp; SWE '+fmt(w)+'″</span><hr></div><div><b>'+outlook+'</b></div>'+rider(data[i])+'<details '+(window.innerWidth>760||expanded.has(id)?'open':'')+' data-id="'+id+'"><summary>72-hour breakdown & links</summary><div>'+(graph?'<svg viewBox="0 0 302 135"><path d="M25 110 H277" stroke="#c5d5df"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="#0079a5" stroke-width="3" stroke-dasharray="6 3"/>'+pts.map(([x,y],k)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#006689"/><text text-anchor="middle" x="'+x+'" y="'+(y-9)+'">'+fmt(a[k])+'″</text><text text-anchor="middle" x="'+x+'" y="130">'+stamp((k?data[i].start:t)+k*24*H).slice(5,10)+'</text>').join('')+'</svg>':'<p>'+(f?'Total depth unavailable':'See the local forecast below.')+'</p>')+'<table><tr><th>End</th><th>Depth″</th><th>New″</th><th>Cold″</th></tr>'+rows+'</table><small>New snow per day · Cold is the portion at 25°F or below · — unavailable</small></div><div><a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum='+id+'">NRCS</a><a href="https://forecast.weather.gov/MapClick.php?lat='+lat+'&lon='+lon+'">Local forecast ↗</a><a href="https://www.google.com/maps/search/?api=1&query='+lat+','+lon+'">Terrain ↗</a></div></details><button data-notes="'+id+'" aria-label="Rider reports and photos for '+n+'">Rider reports &amp; photos</button><button data-share="'+id+'" aria-label="Share this riding area: '+n+'">Share this riding area</button></article>'}).join('')
+$('station-612').after($('station-742'))
 renderTerrain()
 }
 async function get(url){let r=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error();return r.json()}
