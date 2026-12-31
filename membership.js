@@ -54,7 +54,7 @@
    send.textContent='Post to '+areaNames[site]
    panel.showModal()
    let pics=[],batch=0,revision=0
-   function show(box,images){
+   function show(box,images,report){
      box.replaceChildren()
      for(const data of images){
        const img=document.createElement('img')
@@ -64,6 +64,12 @@
        zoom.type='button'
        zoom.onclick=()=>zoom.classList.toggle('wide')
        zoom.append(img);box.append(zoom)
+         if(report?.admin){
+           const del=document.createElement('button')
+           del.type='button';del.textContent='Delete photo'
+           del.onclick=()=>removePart(report,report.total===1&&!report.body?'remove':'clear_pic',data)
+           zoom.after(del)
+         }
      }
    }
    file.onchange=async()=>{
@@ -80,7 +86,14 @@
        if(batch===n){file.value='';status.textContent='Choose up to three supported photos under 20 MB each. Try JPEG or PNG.'}
      }finally{if(batch===n)send.disabled=false}
    }
-   async function refresh(){
+   async function removePart(r,act,msg){
+       if(!current()||!confirm('Delete this '+(msg?'photo':'comment')+' from '+areaNames[site]+'?'))return
+       try{
+         if(!await request(act,{note:r.id,msg}))throw Error()
+         updateActivity();if(current())refresh()
+       }catch{if(current())alert('Unable to delete. Reopen the report and retry.')}
+     }
+     async function refresh(){
      const seq=++revision
      list.textContent='Loading reports…'
      try{
@@ -98,13 +111,14 @@
            box.className='shots'
            load.onclick=async()=>{
              load.disabled=true
-             try{const photos=await request('photos',{note:r.id});if(current()){show(box,photos);load.remove()}}
+             try{const photos=await request('photos',{note:r.id});if(current()){show(box,photos,r);load.remove()}}
              catch{load.disabled=false;load.textContent='Retry photos'}
            }
          }
-         if(r.mine||r.admin)add('button','Delete').onclick=async()=>{
+         if(r.admin&&r.body&&r.total)add('button','Delete comment').onclick=()=>removePart(r,'clear_text','')
+         if(r.mine||r.admin)add('button','Delete report').onclick=async()=>{
            if(!confirm('Delete this report and its photos from '+areaNames[site]+'?'))return
-           try{await request('remove',{note:r.id});if(current())refresh()}catch{if(current())alert('Unable to delete. Please retry.')}
+           try{if(!await request('remove',{note:r.id}))throw Error();updateActivity();if(current())refresh()}catch{if(current())alert('Unable to delete. Please retry.')}
          }
          list.append(post)
        }
@@ -118,7 +132,7 @@
      send.disabled=file.disabled=body.disabled=true
      status.textContent='Posting…'
      try{
-       await request('add',{msg,pics})
+       await request('add',{msg,pics});updateActivity()
        if(!current())return
        form.reset();pics=[];preview.replaceChildren()
        status.textContent='Posted to '+areaNames[site]+'.'
@@ -130,9 +144,36 @@
  })
 
 
+
+ let activity={},poll=0
+ function paintActivity(){
+   for(const btn of document.querySelectorAll('#cards [data-notes]')){
+     const a=activity[btn.dataset.notes]
+     let tag=btn.querySelector('.recent')
+     if(!a){tag?.remove();continue}
+     const age=Math.max(0,Math.floor((Date.now()-Date.parse(a.latest))/60000))
+     const text='Last 24h · '+a.reports+' report'+(a.reports===1?'':'s')+' · '+a.photos+' photo'+(a.photos===1?'':'s')+' · '+(age<1?'just now':age<60?age+'m ago':Math.floor(age/60)+'h ago')
+     if(!tag){tag=document.createElement('span');tag.className='recent';btn.append(tag)}
+     if(tag.textContent!==text)tag.textContent=text
+     btn.removeAttribute('aria-label')
+   }
+ }
+ async function updateActivity(){
+   const seq=++poll
+   if(!member){activity={};paintActivity();return}
+   if(document.hidden)return
+   try{
+     const data=await rpc('area_activity',{})
+     if(member&&seq===poll){activity=data||{};paintActivity()}
+   }catch{if(seq===poll){activity={};paintActivity()}}
+ }
+ new MutationObserver(paintActivity).observe($('cards'),{childList:true})
+ setInterval(updateActivity,60000)
+ document.addEventListener('visibilitychange',updateActivity)
+ window.addEventListener('online',updateActivity)
  function access(value){
    if(!value&&panel.open){clearNotes();panel.close()}
-   member=value
+   member=value;updateActivity()
    document.body.classList.toggle('preview',!value)
    banner.hidden=value
    join.hidden=false
