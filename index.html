@@ -228,8 +228,14 @@ body.preview #cards article>button[data-view]{display:block!important}
 #shareApp svg{width:19px;height:19px}
 @media(min-width:761px) and (max-width:1149px){#shareApp{font-size:15px;padding:8px 12px}}
 @media(max-width:760px),(max-height:500px) and (pointer:coarse){
- body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
- #shareApp{position:fixed;z-index:1100;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));top:auto;width:auto;min-height:46px;padding:10px 15px;font-size:15px;border-radius:26px;box-shadow:0 3px 14px #041e3b55}
+ header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:6px;row-gap:3px}
+ .sw-top{display:contents}
+ #sw-contact{grid-column:2} #refresh{grid-column:3} .sw-top h1{grid-column:1}
+ .sw-top h1,#sw-contact,#refresh{grid-row:1}
+ #statusline,#offlineState{grid-column:1/-1}
+ #offlineState:empty{display:none}
+ #join{grid-column:1;grid-row:4;justify-self:start;line-height:1.2;white-space:normal}
+ #shareApp{grid-column:2/4;grid-row:4;justify-self:end;position:static;width:auto;min-height:44px;padding:7px 11px;font-size:14px;border-radius:12px}
  #shareApp span,#shareApp svg{display:inline}
 }
 </style><body data-tab="0"><header><div class="sw-top"><h1>SnowWatch * Utah</h1><button id="sw-contact" onclick="document.getElementById('sw-team').showModal()">Contacts</button><button id="shareApp" aria-label="Share SnowWatch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><path d="M8 11L16 6M8 13L16 18"/></svg><div>Share<span> SnowWatch</span></div></button><button id=refresh>Refresh ↻</button></div>
