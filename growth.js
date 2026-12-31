@@ -80,10 +80,7 @@ function show(id=0){
  dlg.showModal()
 }
 $('shareApp').onclick=()=>show()
-$('cards').addEventListener('click',e=>{
- const b=e.target.closest('[data-share]')
- if(b)show(Number(b.dataset.share))
-})
+
 $('shareNative').onclick=async()=>{
  try{await navigator.share(payload)}catch(err){if(err.name!=='AbortError')$('shareResult').textContent='Use Copy link instead.'}
 }

@@ -32,10 +32,11 @@
    }finally{im.close()}
  }
  $('cards').addEventListener('click',e=>{
-   const btn=e.target.closest('[data-notes]')
+   const btn=e.target.closest('[data-notes],[data-view]')
    if(!btn)return
    if(!member)return join.click()
-   const site=Number(btn.dataset.notes)
+   const viewing=btn.hasAttribute("data-view")
+   const site=Number(btn.dataset.view||btn.dataset.notes)
    if(!areaNames[site])return
    const token=++generation
    const current=()=>token===generation&&panel.open&&member
@@ -52,6 +53,14 @@
    q('button').onclick=()=>panel.close()
    q('h2').textContent=q('b').textContent=areaNames[site]
    send.textContent='Post to '+areaNames[site]
+   if(viewing){
+       q('p').textContent='Reports and photos shared by registered riders.'
+       form.remove()
+   }else{
+       q('h3').remove()
+       panel.querySelector(':scope > small').remove()
+       list.remove()
+   }
    panel.showModal()
    let pics=[],batch=0,revision=0
    function show(box,images,report){
@@ -135,27 +144,26 @@
        await request('add',{msg,pics});updateActivity()
        if(!current())return
        form.reset();pics=[];preview.replaceChildren()
-       status.textContent='Posted to '+areaNames[site]+'.'
-       refresh()
+       status.textContent='Posted to '+areaNames[site]+'. Use VIEW reports & photos on the card to see it.'
      }catch(err){status.textContent=err.message==='Daily limit'?'Daily limit of 10 posts reached.':'Could not confirm the post. Check your connection and reports before retrying.'}
      finally{send.disabled=file.disabled=body.disabled=false}
    }
-   refresh()
+   if(viewing)refresh()
  })
 
 
 
  let activity={},poll=0
  function paintActivity(){
-   for(const btn of document.querySelectorAll('#cards [data-notes]')){
-     const a=activity[btn.dataset.notes]
+   for(const btn of document.querySelectorAll('#cards [data-view]')){
+     const a=activity[btn.dataset.view]
      let tag=btn.querySelector('.recent')
-     if(!a){tag?.remove();continue}
+     if(!a){tag?.remove();btn.setAttribute('aria-label','View reports and photos for '+areaNames[btn.dataset.view]);continue}
      const age=Math.max(0,Math.floor((Date.now()-Date.parse(a.latest))/60000))
      const text='Last 24h · '+a.reports+' report'+(a.reports===1?'':'s')+' · '+a.photos+' photo'+(a.photos===1?'':'s')+' · '+(age<1?'just now':age<60?age+'m ago':Math.floor(age/60)+'h ago')
      if(!tag){tag=document.createElement('span');tag.className='recent';btn.append(tag)}
      if(tag.textContent!==text)tag.textContent=text
-     btn.removeAttribute('aria-label')
+     btn.setAttribute('aria-label','View reports and photos for '+areaNames[btn.dataset.view]+'. '+text)
    }
  }
  async function updateActivity(){

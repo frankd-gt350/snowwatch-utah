@@ -210,17 +210,28 @@ body.preview #cards article>button[data-notes]{display:block!important}
 #fieldPanel .shots button{padding:0;width:29%;vertical-align:middle}
 #fieldPanel .shots button.wide{width:100%}
 #fieldPanel img{display:block;width:100%;height:auto}
-#cards [data-share]{float:none;grid-column:1/-1;width:100%;margin:6px 0 0;min-height:40px;color:var(--accent);background:var(--wash);border:1px solid currentColor;font-weight:650}
-body.preview #cards article>button[data-share]{display:block!important}
+#cards [data-view]{float:none;grid-column:1/-1;width:100%;margin:6px 0 0;min-height:40px;color:var(--accent);background:var(--wash);border:1px solid currentColor;font-weight:650}
+body.preview #cards article>button[data-view]{display:block!important}
 @media(min-width:1150px){
- #shareApp{position:absolute;right:14px;top:66px;width:105px;line-height:1.2;font-size:12px}
+ #shareApp{position:absolute;right:14px;top:66px;width:122px;line-height:1.15;font-size:14px}
  #shareApp span{display:block}
  header #refresh{width:105px}
- .sw-contacts{right:144px}
+ .sw-contacts{right:155px}
 }
 @media(max-width:600px){#shareApp span{display:none}}
 @media(max-width:450px){.sw-top{gap:5px}.sw-top button{padding:4px;font-size:12px}#shareApp svg{display:none}.sw-top h1{font-size:15px}}
 @media(max-width:355px){.sw-top h1{font-size:13px}.sw-top button{font-size:11px;padding:3px}.sw-top{gap:3px}}
+
+#cards [data-view]{min-height:44px;font-weight:750}
+#fieldPanel [hidden]{display:none!important}
+#shareApp{min-height:42px;box-shadow:0 3px 9px #03183144}
+#shareApp svg{width:19px;height:19px}
+@media(min-width:761px) and (max-width:1149px){#shareApp{font-size:15px;padding:8px 12px}}
+@media(max-width:760px),(max-height:500px) and (pointer:coarse){
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ #shareApp{position:fixed;z-index:1100;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));top:auto;width:auto;min-height:46px;padding:10px 15px;font-size:15px;border-radius:26px;box-shadow:0 3px 14px #041e3b55}
+ #shareApp span,#shareApp svg{display:inline}
+}
 </style><body data-tab="0"><header><div class="sw-top"><h1>SnowWatch * Utah</h1><button id="sw-contact" onclick="document.getElementById('sw-team').showModal()">Contacts</button><button id="shareApp" aria-label="Share SnowWatch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><path d="M8 11L16 6M8 13L16 18"/></svg><div>Share<span> SnowWatch</span></div></button><button id=refresh>Refresh ↻</button></div>
 <div class="sw-contacts"><div class="sw-person"><b>Curtis Otterson</b><span>Mountain Rider / People Person / Technical Contributor</span><strong>Contact for Comments/Features</strong><a href="mailto:CurtisOtterson@gmail.com">CurtisOtterson@gmail.com</a></div>
 <div class="sw-person"><b>FrankD</b><span>Mountain Rider / Idea Guru / Technologist</span><a href="mailto:redrockengr@gmail.com">redrockengr@gmail.com</a></div></div>
@@ -436,7 +447,7 @@ a.push(v);rows+='<tr><td>+'+24*j+'h</td><td>'+fmt(v)+'</td><td>'+fmt(r)+'</td><t
 let outlook=!navigator.onLine?'Offline · forecast unavailable':busy&&!f?'Checking snowfall…':!f?'Snow forecast unavailable':fmt(f[0].snow)+'″ new in 24h · '+fmt(f.reduce((a,b)=>a+b.snow,0))+'″ total in 72h'
 let graph=live&&a.every(Number.isFinite)
 let top=Math.max(24,...a)+4,pts=a.map((v,k)=>[25+k*84,110-v/top*90])
-return '<article tabindex="-1" id="station-'+id+'"><div><small>#'+id+' &nbsp; / &nbsp; '+ft.toLocaleString('en-US')+' ft'+(id===330?'<span class="proxy">Nearby station · Beaver Divide</span>':s[5]?'<span class="proxy">SNOTEL · '+s[5]+'</span>':'')+'</small><h2>'+n+'</h2><b>'+ (t?(live?'Recent':'Saved')+' · '+stamp(t)+' MST':'No saved observation')+'</b><div><strong>'+fmt(d)+'″</strong> depth <em>'+(!live?'':d<+$('limit').value?'⚑ Below filter':'Meets filter')+'</em></div><i style="background:'+(live?color(d):'#a1adb5')+'"></i><span class=net>24h net '+fmt(c)+'″ &nbsp; · &nbsp; SWE '+fmt(w)+'″</span><hr></div><div><b>'+outlook+'</b></div>'+rider(data[i])+'<details '+(window.innerWidth>760||expanded.has(id)?'open':'')+' data-id="'+id+'"><summary>72-hour breakdown & links</summary><div>'+(graph?'<svg viewBox="0 0 302 135"><path d="M25 110 H277" stroke="#c5d5df"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="#0079a5" stroke-width="3" stroke-dasharray="6 3"/>'+pts.map(([x,y],k)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#006689"/><text text-anchor="middle" x="'+x+'" y="'+(y-9)+'">'+fmt(a[k])+'″</text><text text-anchor="middle" x="'+x+'" y="130">'+stamp((k?data[i].start:t)+k*24*H).slice(5,10)+'</text>').join('')+'</svg>':'<p>'+(f?'Total depth unavailable':'See the local forecast below.')+'</p>')+'<table><tr><th>End</th><th>Depth″</th><th>New″</th><th>Cold″</th></tr>'+rows+'</table><small>New snow per day · Cold is the portion at 25°F or below · — unavailable</small></div><div><a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum='+id+'">NRCS</a><a href="https://forecast.weather.gov/MapClick.php?lat='+lat+'&lon='+lon+'">Local forecast ↗</a><a href="https://www.google.com/maps/search/?api=1&query='+lat+','+lon+'">Terrain ↗</a></div></details><button data-notes="'+id+'" aria-label="Rider reports and photos for '+n+'">Rider reports &amp; photos</button><button data-share="'+id+'" aria-label="Share this riding area: '+n+'">Share this riding area</button></article>'}).join('')
+return '<article tabindex="-1" id="station-'+id+'"><div><small>#'+id+' &nbsp; / &nbsp; '+ft.toLocaleString('en-US')+' ft'+(id===330?'<span class="proxy">Nearby station · Beaver Divide</span>':s[5]?'<span class="proxy">SNOTEL · '+s[5]+'</span>':'')+'</small><h2>'+n+'</h2><b>'+ (t?(live?'Recent':'Saved')+' · '+stamp(t)+' MST':'No saved observation')+'</b><div><strong>'+fmt(d)+'″</strong> depth <em>'+(!live?'':d<+$('limit').value?'⚑ Below filter':'Meets filter')+'</em></div><i style="background:'+(live?color(d):'#a1adb5')+'"></i><span class=net>24h net '+fmt(c)+'″ &nbsp; · &nbsp; SWE '+fmt(w)+'″</span><hr></div><div><b>'+outlook+'</b></div>'+rider(data[i])+'<details '+(window.innerWidth>760||expanded.has(id)?'open':'')+' data-id="'+id+'"><summary>72-hour breakdown & links</summary><div>'+(graph?'<svg viewBox="0 0 302 135"><path d="M25 110 H277" stroke="#c5d5df"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="#0079a5" stroke-width="3" stroke-dasharray="6 3"/>'+pts.map(([x,y],k)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#006689"/><text text-anchor="middle" x="'+x+'" y="'+(y-9)+'">'+fmt(a[k])+'″</text><text text-anchor="middle" x="'+x+'" y="130">'+stamp((k?data[i].start:t)+k*24*H).slice(5,10)+'</text>').join('')+'</svg>':'<p>'+(f?'Total depth unavailable':'See the local forecast below.')+'</p>')+'<table><tr><th>End</th><th>Depth″</th><th>New″</th><th>Cold″</th></tr>'+rows+'</table><small>New snow per day · Cold is the portion at 25°F or below · — unavailable</small></div><div><a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum='+id+'">NRCS</a><a href="https://forecast.weather.gov/MapClick.php?lat='+lat+'&lon='+lon+'">Local forecast ↗</a><a href="https://www.google.com/maps/search/?api=1&query='+lat+','+lon+'">Terrain ↗</a></div></details><button data-notes="'+id+'" aria-label="Post rider reports and photos for '+n+'">Rider reports &amp; photos</button><button data-view="'+id+'" aria-label="View reports and photos for '+n+'">VIEW reports &amp; photos</button></article>'}).join('')
 $('station-612').after($('station-742'))
 renderTerrain()
 }
