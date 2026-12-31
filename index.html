@@ -448,11 +448,19 @@ function rider(o){
  (m?'Model · '+stamp(o.start).slice(11)+' MST<br>Gusts '+m.gust+' · Freezing level '+m.level+'<br>Next 24h · '+m.range+'<br>'+m.cycle+'<hr>':'')+
  '<b>Station depth · inches</b><br>'+week(o)+'<small>Overnight is net depth change from 6 pm to 6 am Utah time, or the latest available hour. Settling and drifting affect readings. A dash means unavailable.</small></details>'
 }
-function fairviewCamera(){
- const cameras=[
+const stationCameras={
+ 435:[
+   [184026,'US-40 @ Strawberry Rd / MP 40.4, WA'],
+   [182648,'US-40 @ Daniels Summit / MP 34.21, WA']
+ ],
+ 612:[
    [182653,'SR-31 @ Milepost 13.15, SP'],
    [183327,'SR-31 RWIS WB @ Skyline Dr / MP 11.79, SP']
  ]
+}
+function roadCameras(site){
+ const cameras=stationCameras[site]
+ if(!cameras)return ''
  return '<figure class="udotCam"><figcaption><b>UDOT live pics</b></figcaption>'+
  cameras.map(([id,label])=>{
    const url='https://www.udottraffic.utah.gov/map/Cctv/'+id
@@ -468,7 +476,7 @@ $('cards').addEventListener('error',event=>{
  box.querySelector('.camNote').textContent='Camera unavailable. Check UDOT Traffic.'
 },true)
 function updateCamera(){
- document.querySelectorAll('#station-612 .camPhoto').forEach(refreshCamera)
+ document.querySelectorAll('#cards .udotCam .camPhoto').forEach(refreshCamera)
 }
 function refreshCamera(link){
  if(!link||document.hidden||!navigator.onLine||document.body.dataset.tab!=='0')return
@@ -501,7 +509,7 @@ a.push(v);rows+='<tr><td>+'+24*j+'h</td><td>'+fmt(v)+'</td><td>'+fmt(r)+'</td><t
 let outlook=!navigator.onLine?'Offline · forecast unavailable':busy&&!f?'Checking snowfall…':!f?'Snow forecast unavailable':fmt(f[0].snow)+'″ new in 24h · '+fmt(f.reduce((a,b)=>a+b.snow,0))+'″ total in 72h'
 let graph=live&&a.every(Number.isFinite)
 let top=Math.max(24,...a)+4,pts=a.map((v,k)=>[25+k*84,110-v/top*90])
-return '<article tabindex="-1" id="station-'+id+'"><div><small>#'+id+' &nbsp; / &nbsp; '+ft.toLocaleString('en-US')+' ft'+(id===330?'<span class="proxy">Nearby station · Beaver Divide</span>':s[5]?'<span class="proxy">SNOTEL · '+s[5]+'</span>':'')+'</small><h2>'+n+'</h2><b>'+ (t?(live?'Recent':'Saved')+' · '+stamp(t)+' MST':'No saved observation')+'</b><div><strong>'+fmt(d)+'″</strong> depth <em>'+(!live?'':d<+$('limit').value?'⚑ Below filter':'Meets filter')+'</em></div><i style="background:'+(live?color(d):'#a1adb5')+'"></i><span class=net>24h net '+fmt(c)+'″ &nbsp; · &nbsp; SWE '+fmt(w)+'″</span><hr></div><div><b>'+outlook+'</b></div>'+rider(data[i])+'<details '+(window.innerWidth>760||expanded.has(id)?'open':'')+' data-id="'+id+'"><summary>72-hour breakdown & links</summary><div>'+(graph?'<svg viewBox="0 0 302 135"><path d="M25 110 H277" stroke="#c5d5df"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="#0079a5" stroke-width="3" stroke-dasharray="6 3"/>'+pts.map(([x,y],k)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#006689"/><text text-anchor="middle" x="'+x+'" y="'+(y-9)+'">'+fmt(a[k])+'″</text><text text-anchor="middle" x="'+x+'" y="130">'+stamp((k?data[i].start:t)+k*24*H).slice(5,10)+'</text>').join('')+'</svg>':'<p>'+(f?'Total depth unavailable':'See the local forecast below.')+'</p>')+'<table><tr><th>End</th><th>Depth″</th><th>New″</th><th>Cold″</th></tr>'+rows+'</table><small>New snow per day · Cold is the portion at 25°F or below · — unavailable</small></div><div><a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum='+id+'">NRCS</a><a href="https://forecast.weather.gov/MapClick.php?lat='+lat+'&lon='+lon+'">Local forecast ↗</a><a href="https://www.google.com/maps/search/?api=1&query='+lat+','+lon+'">Terrain ↗</a></div></details>'+(id===612?fairviewCamera():'')+'<button data-notes="'+id+'" aria-label="Post rider reports and photos for '+n+'">Rider reports &amp; photos</button><button data-view="'+id+'" aria-label="View reports and photos for '+n+'">VIEW reports &amp; photos</button></article>'}).join('')
+return '<article tabindex="-1" id="station-'+id+'"><div><small>#'+id+' &nbsp; / &nbsp; '+ft.toLocaleString('en-US')+' ft'+(id===330?'<span class="proxy">Nearby station · Beaver Divide</span>':s[5]?'<span class="proxy">SNOTEL · '+s[5]+'</span>':'')+'</small><h2>'+n+'</h2><b>'+ (t?(live?'Recent':'Saved')+' · '+stamp(t)+' MST':'No saved observation')+'</b><div><strong>'+fmt(d)+'″</strong> depth <em>'+(!live?'':d<+$('limit').value?'⚑ Below filter':'Meets filter')+'</em></div><i style="background:'+(live?color(d):'#a1adb5')+'"></i><span class=net>24h net '+fmt(c)+'″ &nbsp; · &nbsp; SWE '+fmt(w)+'″</span><hr></div><div><b>'+outlook+'</b></div>'+rider(data[i])+'<details '+(window.innerWidth>760||expanded.has(id)?'open':'')+' data-id="'+id+'"><summary>72-hour breakdown & links</summary><div>'+(graph?'<svg viewBox="0 0 302 135"><path d="M25 110 H277" stroke="#c5d5df"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="#0079a5" stroke-width="3" stroke-dasharray="6 3"/>'+pts.map(([x,y],k)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#006689"/><text text-anchor="middle" x="'+x+'" y="'+(y-9)+'">'+fmt(a[k])+'″</text><text text-anchor="middle" x="'+x+'" y="130">'+stamp((k?data[i].start:t)+k*24*H).slice(5,10)+'</text>').join('')+'</svg>':'<p>'+(f?'Total depth unavailable':'See the local forecast below.')+'</p>')+'<table><tr><th>End</th><th>Depth″</th><th>New″</th><th>Cold″</th></tr>'+rows+'</table><small>New snow per day · Cold is the portion at 25°F or below · — unavailable</small></div><div><a href="https://wcc.sc.egov.usda.gov/nwcc/site?sitenum='+id+'">NRCS</a><a href="https://forecast.weather.gov/MapClick.php?lat='+lat+'&lon='+lon+'">Local forecast ↗</a><a href="https://www.google.com/maps/search/?api=1&query='+lat+','+lon+'">Terrain ↗</a></div></details>'+roadCameras(id)+'<button data-notes="'+id+'" aria-label="Post rider reports and photos for '+n+'">Rider reports &amp; photos</button><button data-view="'+id+'" aria-label="View reports and photos for '+n+'">VIEW reports &amp; photos</button></article>'}).join('')
 $('station-612').after($('station-742'))
 renderTerrain()
 }
