@@ -241,6 +241,8 @@ body.preview #cards article>button[data-view]{display:block!important}
 
 body.preview #cards article>figure.udotCam{display:block!important}
 #cards .udotCam{grid-column:1/-1;margin:8px 0 2px;padding:8px;background:var(--wash);border-radius:9px;font-size:12px}
+#cards .camView{margin:6px 0 9px}
+#cards .camView + .camView{border-top:1px solid #92c8c4;padding-top:7px}
 #cards .udotCam b{display:block;color:var(--accent);font-size:15px}
 #cards .udotCam small,#cards .udotCam a{font-size:12px}
 #cards .udotCam .camPhoto{display:block;margin:5px 0;padding:0}
@@ -447,19 +449,28 @@ function rider(o){
  '<b>Station depth · inches</b><br>'+week(o)+'<small>Overnight is net depth change from 6 pm to 6 am Utah time, or the latest available hour. Settling and drifting affect readings. A dash means unavailable.</small></details>'
 }
 function fairviewCamera(){
- const url='https://www.udottraffic.utah.gov/map/Cctv/182653'
- return '<figure class="udotCam"><figcaption><b>UDOT live pics</b><small>SR-31 @ Milepost 13.15, SP</small></figcaption>'+
- '<a class="camPhoto" href="'+url+'" target="_blank" rel="noopener" aria-label="Open full-size Fairview road camera in a new tab"><img loading="lazy" decoding="async" width="640" height="360" src="'+url+'" alt="UDOT road camera on SR-31 at milepost 13.15"></a>'+
- '<small class="camNote">Check the photo timestamp. Images can be delayed.</small> <a href="https://udottraffic.utah.gov/#:MyRoutes" target="_blank" rel="noopener">UDOT Traffic ↗</a></figure>'
+ const cameras=[
+   [182653,'SR-31 @ Milepost 13.15, SP'],
+   [183327,'SR-31 RWIS WB @ Skyline Dr / MP 11.79, SP']
+ ]
+ return '<figure class="udotCam"><figcaption><b>UDOT live pics</b></figcaption>'+
+ cameras.map(([id,label])=>{
+   const url='https://www.udottraffic.utah.gov/map/Cctv/'+id
+   return '<div class="camView"><small>'+label+'</small>'+
+   '<a class="camPhoto" href="'+url+'" target="_blank" rel="noopener" aria-label="Open full-size '+label+'"><img loading="lazy" decoding="async" width="640" height="360" src="'+url+'" alt="'+label+'"></a>'+
+   '<small class="camNote"></small></div>'
+ }).join('')+'<small>Check the photo timestamps. Images can be delayed.</small> <a href="https://udottraffic.utah.gov/#:MyRoutes" target="_blank" rel="noopener">UDOT Traffic ↗</a></figure>'
 }
 $('cards').addEventListener('error',event=>{
  if(!event.target.matches?.('.camPhoto img'))return
- const box=event.target.closest('.udotCam')
+ const box=event.target.closest('.camView')
  box.querySelector('.camPhoto').hidden=true
  box.querySelector('.camNote').textContent='Camera unavailable. Check UDOT Traffic.'
 },true)
 function updateCamera(){
- const link=document.querySelector('#station-612 .camPhoto')
+ document.querySelectorAll('#station-612 .camPhoto').forEach(refreshCamera)
+}
+function refreshCamera(link){
  if(!link||document.hidden||!navigator.onLine||document.body.dataset.tab!=='0')return
  const rect=link.parentElement.getBoundingClientRect()
  if(rect.bottom<0||rect.top>innerHeight)return
@@ -467,7 +478,7 @@ function updateCamera(){
  next.onload=()=>{
    link.querySelector('img').src=next.src
    link.hidden=false
-   link.parentElement.querySelector('.camNote').textContent='Check the photo timestamp. Images can be delayed.'
+   link.parentElement.querySelector('.camNote').textContent=''
  }
  next.onerror=()=>{link.hidden=true;link.parentElement.querySelector('.camNote').textContent='Camera unavailable. Check UDOT Traffic.'}
  next.src=link.href+'?t='+Math.floor(Date.now()/300000)
