@@ -449,6 +449,15 @@ function rider(o){
  '<b>Station depth · inches</b><br>'+week(o)+'<small>Overnight is net depth change from 6 pm to 6 am Utah time, or the latest available hour. Settling and drifting affect readings. A dash means unavailable.</small></details>'
 }
 const stationCameras={
+ 330:[[183822,"SR-35 · Wolf Creek · MP 9.92","4.1"]],
+ 475:[[183056,"I-70 WB · MP 69.24","9.4"],[184040,"I-70 WB · Convulsion Rd · MP 73.52","9.4"]],
+ 634:[[182752,"SR-39 WB · Monte Cristo · MP 46.2","1.5"],[182593,"SR-39 · Monte Cristo · MP 36.84","5.8"]],
+ 643:[[183943,"SR-121 · MP 25.9","15.2"]],
+ 742:[[183103,"US-89 · Ephraim · 100 N / College Ave","9.0"]],
+ 823:[[183830,"US-89 SB · Logan Summit · MP 489.68","8.0"]],
+ 828:[[183871,"SR-150 EB · Bald Mountain Pass · MP 29.2","2.5"],[183822,"SR-35 · Wolf Creek · MP 9.92","12.7"]],
+ 1154:[[182879,"SR-143 · Brian Head · MP 18.19","1.6"],[182961,"SR-143 · MP 13.43","2.5"]],
+ 1164:[[182954,"SR-35 EB · Wolf Creek Pass · MP 19.33","0.9"]],
  435:[
    [184026,'US-40 @ Strawberry Rd / MP 40.4, WA'],
    [182648,'US-40 @ Daniels Summit / MP 34.21, WA']
@@ -462,9 +471,9 @@ function roadCameras(site){
  const cameras=stationCameras[site]
  if(!cameras)return ''
  return '<figure class="udotCam"><figcaption><b>UDOT live pics</b></figcaption>'+
- cameras.map(([id,label])=>{
+ cameras.map(([id,label,miles])=>{
    const url='https://www.udottraffic.utah.gov/map/Cctv/'+id
-   return '<div class="camView"><small>'+label+'</small>'+
+   return '<div class="camView"><small>'+label+'</small>'+(miles?'<small style="display:block">Road view · '+miles+' mi from SNOTEL (straight line)</small>':'')+
    '<a class="camPhoto" href="'+url+'" target="_blank" rel="noopener" aria-label="Open full-size '+label+'"><img loading="lazy" decoding="async" width="640" height="360" src="'+url+'" alt="'+label+'"></a>'+
    '<small class="camNote"></small></div>'
  }).join('')+'<small>Check the photo timestamps. Images can be delayed.</small> <a href="https://udottraffic.utah.gov/#:MyRoutes" target="_blank" rel="noopener">UDOT Traffic ↗</a></figure>'
